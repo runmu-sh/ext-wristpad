@@ -416,18 +416,24 @@ test('Messages: the list from Wristpad.Mail, reading one from Wristpad.Message',
   assert.deepEqual(gmcpOut('Wristpad.Mail').map((s) => s.data), [{}]);
   host.gmcp('s1', 'Wristpad.Mail', MAIL);
   assert.equal(p.all('[data-testid=wp-mail-row]').length, 3);
-  assert.ok(p.all('[data-testid=wp-mail-row]')[0].hasAttribute('data-unread'));
+  // The Messages app (src/apps/messages.ts) lists them newest first, as the design does; n stays the game's own number.
+  assert.deepEqual(p.all('[data-testid=wp-mail-row]').map((r) => r.getAttribute('data-n')), ['3', '2', '1']);
+  assert.ok(p.q('[data-testid=wp-mail-row][data-n="1"]').hasAttribute('data-unread'));
   assert.match(p.q('[data-testid=wp-mail]').textContent, /3 stored · 2 unread/);
   p.click('[data-testid=wp-mail-row][data-n="1"]');
   assert.deepEqual(gmcpOut('Wristpad.Read').map((s) => s.data), [{ n: 1 }]);
   host.gmcp('s1', 'Wristpad.Message', MESSAGE);
-  assert.equal(p.q('[data-testid=wp-msg-subject]').textContent, 'Berth fees');
+  // Game messages have no subject line ("subject" is the =msg preview): the app's header names the sender, as the design does.
+  assert.equal(p.q('[data-testid=wp-msg-subject]').textContent, 'Dock Office');
+  assert.equal(p.q('[data-testid=wp-msg-who]').textContent, 'From Dock Office');
   assert.match(p.q('[data-testid=wp-msg-body]').textContent, /Pay at the window/);
   p.click('[data-testid=wp-key-back]');
   assert.ok(p.q('[data-testid=wp-mail]'), 'back to the list');
   // An outgoing row says who it went to and how it stands, not "from" yourself.
   host.gmcp('s1', 'Wristpad.Mail', { ...MAIL, rows: [...MAIL.rows, { n: 4, kind: 'text', dir: 'out', from: 'Kd83Pq1z', to: 'Tamsin Reyes', status: 'held', when: 1, subject: 'on my way', unread: false }] });
-  assert.match(p.all('[data-testid=wp-mail-row]')[3].textContent, /To Tamsin Reyes · Held/);
+  const out = p.q('[data-testid=wp-mail-row][data-n="4"]');
+  assert.match(out.textContent, /To Tamsin Reyes/);
+  assert.equal(out.querySelector('[data-testid=wp-mail-plate]').textContent, 'Held');
   p.click('[data-testid=wp-mail-row][data-n="4"]');
   host.gmcp('s1', 'Wristpad.Message', { n: 4, kind: 'text', dir: 'out', from: 'Kd83Pq1z', to: 'Tamsin Reyes', status: 'delivered', when: 1, subject: 'on my way', body: 'on my way' });
   assert.equal(p.q('[data-testid=wp-msg-who]').textContent, 'To Tamsin Reyes · Delivered');
