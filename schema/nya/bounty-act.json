@@ -1,0 +1,15 @@
+{
+  "$comment": "Wristpad.NyaTake / Wristpad.NyaDrop (out): =nya take <n> / =nya drop <n> typed on the pad. n: the row of NyaBoard.rows (take) or NyaBoard.held (drop); ask: that row's ask as shown, so a board that moved meanwhile still takes or drops the one that reads it, or refuses.",
+  "type": "object",
+  "required": [
+    "n"
+  ],
+  "properties": {
+    "n": {
+      "type": "integer"
+    },
+    "ask": {
+      "type": "string"
+    }
+  }
+}

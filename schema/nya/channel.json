@@ -1,0 +1,92 @@
+{
+  "$comment": "Wristpad.NyaChannel (in): your channel as =nya shows it. No streamer name yet: named false and none (the game's line). Otherwise handle, subs, views (with the ones still counting), counting, hint (one line about your audience), recent (last 5, newest first; bonus: its bonus window is still open), ledger (last 6, newest first; amount '' when unpaid, with why in unpaid), outbox (titles waiting on this pad for the next sync). online: the pad has a carrier. playing: the feed number of the viddy on the pad's screen, 0 none. Viddy titles are players'; no ids.",
+  "type": "object",
+  "required": [
+    "named"
+  ],
+  "properties": {
+    "named": {
+      "type": "boolean"
+    },
+    "none": {
+      "type": "string"
+    },
+    "online": {
+      "type": "boolean"
+    },
+    "playing": {
+      "type": "integer"
+    },
+    "handle": {
+      "type": "string"
+    },
+    "subs": {
+      "type": "integer"
+    },
+    "views": {
+      "type": "integer"
+    },
+    "counting": {
+      "type": "integer"
+    },
+    "hint": {
+      "type": "string"
+    },
+    "recent": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "stats": {
+            "type": "string"
+          },
+          "bonus": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "properties": {
+          "when": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "what": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "unpaid": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outbox": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

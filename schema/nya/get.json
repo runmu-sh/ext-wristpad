@@ -1,0 +1,26 @@
+{
+  "$comment": "Wristpad.NyaGet (out): ask for one Niyanya screen. what: channel (Wristpad.NyaChannel), board (NyaBoard), feed or new (NyaFeed: everything, or only what you could still watch fresh; page from 1), viddy (NyaViddy for id), clips (NyaClips). The game answers at most every 2 s and keeps the latest ask inside that. A refusal is Wristpad.Result {action: nyaget, ok: false, text}.",
+  "type": "object",
+  "required": [
+    "what"
+  ],
+  "properties": {
+    "what": {
+      "type": "string",
+      "enum": [
+        "channel",
+        "board",
+        "feed",
+        "new",
+        "viddy",
+        "clips"
+      ]
+    },
+    "page": {
+      "type": "integer"
+    },
+    "id": {
+      "type": "integer"
+    }
+  }
+}

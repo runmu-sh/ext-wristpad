@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.NyaName (out): =nya name <handle> typed on the pad. 3 to 16 letters, digits, dots, dashes or underscores.",
+  "type": "object",
+  "required": [
+    "handle"
+  ],
+  "properties": {
+    "handle": {
+      "type": "string"
+    }
+  }
+}

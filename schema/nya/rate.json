@@ -1,0 +1,16 @@
+{
+  "$comment": "Wristpad.NyaRate (out): =nya vote <id> <score> typed on the pad. score 1 to 5.",
+  "type": "object",
+  "required": [
+    "id",
+    "score"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "score": {
+      "type": "integer"
+    }
+  }
+}
