@@ -14,7 +14,7 @@ import { COPY } from './copy';
 import { SKIN_CSS } from './skin';
 import { chevron, crack, icon, scuff, seg7, signal, silhouette } from './icons';
 import {
-  NOTE_KIND, agoOf, bankOf, dateLine, glyphOf, hhmm, icNow, mailOf, messageOf, noteBody, noteOf, padBacklight, portRow, resultOf,
+  NOTE_KIND, agoOf, bankOf, dateLine, glyphOf, hhmm, icNow, mailOf, messageOf, noteBody, noteOf, padBacklight, portRow, resultOf, sameEvent,
   shellOf, statusOf, storageSegments, tilesOf, wearOf,
 } from './model';
 import { SETTINGS, type Backlight, type WristpadApi, type WristpadApp, type WristpadMail, type WristpadNote, type WristpadResult, type WristpadStatus, type WristpadView } from './types';
@@ -366,15 +366,17 @@ export default defineExtension({
         const n = cn && typeof cn === 'object' ? (cn as Record<string, unknown>).name : undefined;
         return (typeof n === 'string' && n.trim()) || st.account.handle || st.account.id || COPY.title;
       };
-      const feedRows = (st: WristpadStatus) => {
-        const live = noteList().map((n) => ({ app: n.app, from: '', text: n.text, when: n.when, read: false }));
-        return [...live, ...st.latest].slice(0, 3);
-      };
+      /** Live notes the Status's `latest` list does not already show (it names the sender, so it wins). */
+      const ownNotes = (st: WristpadStatus, list = noteList()) => list.filter((n) => !st.latest.some((l) => sameEvent(n, l)));
+      /** Live notes and `latest`, one row per event, newest first. */
+      const feedList = (st: WristpadStatus) => [...ownNotes(st).map((n) => ({ app: n.app, kind: n.kind, from: '', text: noteBody(n), when: n.when })),
+        ...st.latest.map((l) => ({ app: l.app, kind: l.kind, from: l.from, text: l.text, when: l.when }))].sort((a, b) => b.when - a.when);
+      const feedRows = (st: WristpadStatus) => feedList(st).slice(0, 3);
       const tileState = (a: { state: string }) => COPY.stateWord[a.state] ?? '';
       const renderHome = (st: WristpadStatus) => {
         const t = clockSecs();
         const rows = feedRows(st);
-        const fresh = st.latest.filter((r) => !r.read).length + (sid ? unseen.get(sid) ?? 0 : 0);
+        const fresh = st.latest.filter((r) => !r.read).length + Math.min(sid ? unseen.get(sid) ?? 0 : 0, ownNotes(st).length);
         const tiles = tilesOf(st.apps);
         return [
           statusBar(st),
@@ -492,14 +494,14 @@ export default defineExtension({
       const renderShade = (st: WristpadStatus) => {
         const t = clockSecs();
         const live = noteList();
-        const list = [...live.map((n) => ({ ...n, from: '' })), ...st.latest.map((l) => ({ app: l.app, kind: l.kind, text: l.text, when: l.when, from: l.from }))];
+        const list = feedList(st);
         return [statusBar(st), h('div', { class: 'shade', 'data-testid': 'wp-shade' },
           h('div', { class: 'shead' }, h('span', { 'data-seg7': '' }, seg7(t === null ? '--:--' : hhmm(t), 34)), h('span', { class: 'd', 'data-clock': 'date' }, t === null ? '' : dateLine(t))),
           h('div', { class: 'link' }, signal(st.carrier.state), h('span', {}, COPY.carrier[st.carrier.state]), h('span', { class: 'sync' }, st.carrier.synced ? COPY.synced(agoOf(st.carrier.synced)) : COPY.neverSynced)),
           h('div', { class: 'nhead' }, h('span', {}, COPY.notifications),
             live.length ? h('button', keyed('clear', { class: 'txt', type: 'button', 'data-testid': 'wp-clear', onclick: () => { if (sid) { notes.set(sid, []); unseen.set(sid, 0); setBadge(sid); } draw(); } }), COPY.clearAll) : null),
           list.length ? h('ul', { class: 'nlist', 'data-testid': 'wp-notes' }, ...list.map((n) => h('li', { class: 'note', 'data-testid': 'wp-note' }, icon(glyphOf(n.app)),
-            h('span', { class: 'nb' }, h('span', { class: 'tk' }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'nt' }, n.from ? n.text : noteBody(n))))))
+            h('span', { class: 'nb' }, h('span', { class: 'tk' }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'nt' }, n.text)))))
             : h('p', { class: 'fine' }, COPY.noNotes),
           h('button', keyed('closeshade', { class: 'handle', type: 'button', 'aria-label': COPY.closeShade, title: COPY.closeShade, onclick: back }), h('i', {})))];
       };

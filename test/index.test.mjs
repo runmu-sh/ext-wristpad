@@ -520,6 +520,26 @@ test('notes: a live note toasts on the LCD, joins the feed and shade, and replay
   p.off(); await host.unload();
 });
 
+test('notes: a text that also lands in latest shows once, under its sender, with no [TEXT] tag', async () => {
+  const { host, mount } = await setup();
+  host.gmcp('s1', 'Wristpad.Status', FIXTURES.pro);
+  const p = mount();
+  const when = FIXTURES.pro.latest[0].when + 400;
+  host.gmcp('s1', 'Wristpad.Note', { app: 'messages', kind: 'text', text: '[TEXT] Ab12Cd34: Second check.', when });
+  assert.equal(p.all('[data-testid=wp-feed-row]').length, 3);
+  assert.match(p.all('[data-testid=wp-feed-row]')[0].textContent, /^Ab12Cd34: Second check\./, 'a live note, tag left off');
+  host.gmcp('s1', 'Wristpad.Status', { ...clone(FIXTURES.pro), latest: [{ app: 'messages', from: 'Ab12Cd34', kind: 'text', text: 'Second check.', when, read: false }, ...FIXTURES.pro.latest].slice(0, 3) });
+  const rows = p.all('[data-testid=wp-feed-row]').map((r) => r.textContent);
+  assert.equal(rows.filter((t) => t.includes('Second check.')).length, 1, 'the note and its latest row are one event');
+  assert.match(rows[0], /^Ab12Cd34 Second check\./);
+  p.click('[data-testid=wp-key-alerts]');
+  assert.equal(p.all('[data-testid=wp-note]').filter((n) => n.textContent.includes('Second check.')).length, 1);
+  assert.ok(M.sameEvent({ app: 'messages', kind: 'mail', text: '[MAIL] BankCorp: citation CR-1 has defaulted and been referred', when: 10 },
+    { app: 'messages', from: 'BankCorp', kind: 'mail', text: 'BankCorp: citation CR-1 has def...', when: 12, read: false }), 'a trimmed preview matches');
+  assert.ok(!M.sameEvent({ app: 'messages', kind: 'text', text: 'x: hi', when: 10 }, { app: 'messages', from: 'x', kind: 'text', text: 'hi', when: 60, read: false }), 'not when far apart');
+  p.off(); await host.unload();
+});
+
 test('replay guard: Note, Result, Bank and Message delivered as replays do nothing', async () => {
   const host = createHost({ root: ROOT, sessions: [{ id: 's1', worldId: 'w1' }] });
   Object.defineProperty(host.mu.panels, 'size', { value: undefined, configurable: true, writable: true });

@@ -189,7 +189,7 @@ const LAYOUT = `
 .wp .blackword{font-size:12px;letter-spacing:.14em;color:var(--wp-lcd-hi)}
 
 /* home */
-.wp .home{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0}
+.wp .home{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--wp-faint) transparent}
 .wp .idc{display:flex;gap:12px;align-items:stretch;flex:none}
 .wp .portrait{position:relative;width:104px;height:120px;flex:none;overflow:hidden;border:1px solid var(--wp-dim);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .portrait .sil{position:absolute;inset:0;width:100%;height:100%;display:block;fill:var(--wp-faint);opacity:.75}
@@ -215,7 +215,7 @@ const LAYOUT = `
 .wp .feed .tt b{font-weight:400;color:var(--wp-lcd-hi);margin-right:.6ch}
 .wp .feed .ago,.wp .ago{font-size:12px;color:var(--wp-faint);white-space:nowrap}
 .wp .feed .none{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--wp-faint);border-bottom:1px dashed var(--wp-faint)}
-.wp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:1fr;flex:1;min-height:200px;max-height:400px}
+.wp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:minmax(78px,1fr);flex:1 0 auto;max-height:400px}
 .wp .app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--wp-faint)}
 .wp .app .glyph{height:34px;display:grid;place-items:center}
 .wp .app .glyph .ic{width:30px;height:30px}

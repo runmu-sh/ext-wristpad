@@ -148,6 +148,17 @@ export function noteBody(n: { kind: string; text: string }): string {
   return m[1]!.toLowerCase() === n.kind || m[1]!.toLowerCase() === label ? n.text.slice(m[0].length) : n.text;
 }
 
+/**
+ * Whether a live note and a row of the Status's `latest` list are the same event: the game sends a Note when a text
+ * or mail lands and then lists it in `latest`, so the feed and shade would show it twice. Same app, within a few
+ * seconds, and the note's body ends with the row's text (or starts with it, when the row is a trimmed preview).
+ */
+export function sameEvent(n: WristpadNote, l: WristpadLatest): boolean {
+  if (n.app !== l.app || Math.abs(n.when - l.when) > 5) return false;
+  const body = noteBody(n), t = l.text.replace(/\.{3}$|…$/, '');
+  return !!t && (body.endsWith(l.text) || body.includes(t));
+}
+
 export function resultOf(data: unknown): WristpadResult | null {
   if (!isObj(data) || typeof data.ok !== 'boolean') return null;
   const out: WristpadResult = { action: str(data.action).toLowerCase(), ok: data.ok, text: clean(data.text), app: str(data.app).trim().toLowerCase() };
