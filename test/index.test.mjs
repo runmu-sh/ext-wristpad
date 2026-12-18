@@ -335,7 +335,7 @@ test('tiles: Open for pad programs, a refusal for blocked ones, Spacebook drawn 
   p.off(); await host.unload();
 });
 
-test('Mesh opens its panel and Spacebook offers its own when their extensions answer ctx.api', async () => {
+test('Spacebook and the Mesh Board draw on the pad and each offers its own panel when its extension answers ctx.api', async () => {
   const host = createHost({ root: ROOT, sessions: [{ id: 's1', worldId: 'w1' }] });
   Object.defineProperty(host.mu.panels, 'size', { value: undefined, configurable: true, writable: true });
   host.mu.prefs.get = () => false;
@@ -351,17 +351,22 @@ test('Mesh opens its panel and Spacebook offers its own when their extensions an
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.pro);
   // The panel spec registered through host.mu.panels.register lands in host.panels.
   const off = host.panels.get('wristpad').mount(el, { sid: 's1', worldId: 'w1', params: {} });
-  el.querySelector('[data-app=board]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
-  await tick();
-  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['mesh', true]]);
-  // Spacebook is drawn on the pad now (src/apps/spacebook.ts); its own panel is one tap away, "Open in its own panel".
   el.querySelector('[data-app=spacebook]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   host.gmcp('s1', 'Spacebook.List', { self: { name: 'Juniper Ash', blurb: '', public: false, share_friends: true, portrait: '' }, pending: [], buddies: [] });
   assert.ok(el.querySelector('[data-testid=sb-people]'), 'the Spacebook screen is on the pad');
-  assert.deepEqual(opened.map(([id]) => id), ['mesh'], 'the Spacebook tile no longer opens the panel');
+  assert.deepEqual(opened.map(([id]) => id), [], 'the Spacebook tile no longer opens the panel');
   el.querySelector('[data-testid=sb-panel]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   await tick();
-  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['mesh', true], ['spacebook', true]]);
+  el.querySelector('[data-testid=wp-key-home]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  // The Mesh Board draws on the pad now (Mesh.Get), whether or not the Mesh panel is installed; its panel is one key away.
+  el.querySelector('[data-app=board]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  await tick();
+  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['spacebook', true]]);
+  assert.equal(host.sends('gmcp').filter((s) => s.pkg === 'Mesh.Get').length, 1);
+  assert.ok(el.querySelector('[data-testid=mb-feed]'), 'the Mesh Board is on the pad');
+  el.querySelector('[data-testid=mb-own-panel]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  await tick();
+  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['spacebook', true], ['mesh', true]]);
   assert.equal(host.sends('gmcp').filter((s) => s.pkg === 'Wristpad.Open').length, 0);
   off();
   for (const d of subs) { try { typeof d === 'function' ? d() : d?.dispose?.(); } catch { /* */ } }
