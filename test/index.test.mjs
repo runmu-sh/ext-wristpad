@@ -126,7 +126,15 @@ test('familyOf reads an unknown family from the label', () => {
 test('note, result, bank, mail and message normalizers', () => {
   assert.deepEqual(M.noteOf(NOTE), { app: 'messages', kind: 'mail', text: NOTE.text, when: NOTE.when });
   assert.equal(M.noteOf({ text: '  ' }), null);
-  assert.deepEqual(M.resultOf(RESULT_FAIL), RESULT_FAIL);
+  assert.deepEqual(M.resultOf(RESULT_FAIL), { ...RESULT_FAIL, app: '' });
+  // The additive keys the server sends (CONTRACT "Additive keys"): app on Run/Stop/Open, on for Light.
+  assert.deepEqual(M.resultOf({ action: 'run', app: 'TexEd', ok: false, text: 'x' }), { action: 'run', app: 'texed', ok: false, text: 'x' });
+  assert.deepEqual(M.resultOf({ action: 'light', ok: true, on: true, text: '' }), { action: 'light', app: '', ok: true, on: true, text: '' });
+  // A stray escape sequence never shows raw.
+  assert.equal(M.noteOf({ kind: 'text', text: '[TEXT] \u001b[1mAb12Cd34\u001b[0m: hi' }).text, '[TEXT] Ab12Cd34: hi');
+  assert.equal(M.noteBody({ kind: 'text', text: '[TEXT] Ab12Cd34: hi' }), 'Ab12Cd34: hi', 'the tag the label already says is left off');
+  assert.equal(M.noteBody({ kind: 'notice', text: '[MAIL] x' }), '[MAIL] x');
+  assert.equal(M.noteBody({ kind: 'storage', text: 'STORAGE FULL' }), 'STORAGE FULL');
   assert.equal(M.resultOf({ action: 'x' }), null);
   const b = M.bankOf(BANK);
   assert.equal(b.accounts.length, 2);
@@ -136,7 +144,11 @@ test('note, result, bank, mail and message normalizers', () => {
   assert.equal(m.stored, 3);
   assert.equal(m.rows[1].from, 'Tamsin Reyes');
   assert.equal(M.mailOf({ rows: [{ n: 0 }, { n: 4, unread: true }] }).unread, 1);
+  assert.equal(m.rows[0].dir, 'in');
+  const out = M.mailOf({ rows: [{ n: 1, kind: 'text', dir: 'out', from: 'Me', to: 'Zz99Yy88', status: 'held', subject: 'on my way', unread: true }] }).rows[0];
+  assert.deepEqual([out.dir, out.to, out.status, out.unread], ['out', 'Zz99Yy88', 'held', false], 'outgoing: to and status, never unread');
   assert.equal(M.messageOf(MESSAGE).body, MESSAGE.body);
+  assert.deepEqual((({ dir, to, status }) => [dir, to, status])(M.messageOf({ n: 2, dir: 'out', to: 'Zz99Yy88', status: 'delivered', body: 'b' })), ['out', 'Zz99Yy88', 'delivered']);
   assert.equal(M.messageOf({ n: 0 }), null);
 });
 
@@ -341,8 +353,19 @@ test('tiles: Open for pad programs, a refusal for blocked ones, panels for Space
   const p = mount();
   p.click('[data-app=gigs]');
   assert.deepEqual(gmcpOut('Wristpad.Open').map((s) => s.data), [{ app: 'gigs' }]);
+  // Open waits for the game: ok → "opened"; a refusal → only the game's words, never both.
+  assert.equal(p.all('[data-testid=wp-toast]').length, 0);
+  host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'gigs', ok: true, text: '' });
+  assert.match(p.q('[data-testid=wp-toasts]').textContent, /Gigs: opened on your pad/);
+  p.click('[data-app=map]');
+  host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'map', ok: false, text: 'Your wristpad has no Map app installed.' });
+  assert.match(p.q('[data-testid=wp-toasts]').textContent, /no Map app installed/);
+  assert.doesNotMatch(p.q('[data-testid=wp-toasts]').textContent, /Map: opened/);
+  // A Run refusal is labeled with the program, not the action word.
+  host.gmcp('s1', 'Wristpad.Result', { action: 'run', app: 'gigs', ok: false, text: 'Not enough compute.' });
+  assert.equal(p.all('[data-testid=wp-toast] .tk').at(-1).textContent, 'Gigs');
   p.click('[data-app=radio]');
-  assert.equal(gmcpOut('Wristpad.Open').length, 1, 'a nomodule tile does not send');
+  assert.equal(gmcpOut('Wristpad.Open').length, 2, 'a nomodule tile does not send');
   assert.match(p.q('[data-testid=wp-toasts]').textContent, /no radio module/);
   // The test host's ctx.api throws (not installed): Spacebook runs on the pad.
   p.click('[data-app=spacebook]');
@@ -450,6 +473,12 @@ test('Messages: the list from Wristpad.Mail, reading one from Wristpad.Message',
   assert.match(p.q('[data-testid=wp-msg-body]').textContent, /Pay at the window/);
   p.click('[data-testid=wp-key-back]');
   assert.ok(p.q('[data-testid=wp-mail]'), 'back to the list');
+  // An outgoing row says who it went to and how it stands, not "from" yourself.
+  host.gmcp('s1', 'Wristpad.Mail', { ...MAIL, rows: [...MAIL.rows, { n: 4, kind: 'text', dir: 'out', from: 'Kd83Pq1z', to: 'Tamsin Reyes', status: 'held', when: 1, subject: 'on my way', unread: false }] });
+  assert.match(p.all('[data-testid=wp-mail-row]')[3].textContent, /To Tamsin Reyes · Held/);
+  p.click('[data-testid=wp-mail-row][data-n="4"]');
+  host.gmcp('s1', 'Wristpad.Message', { n: 4, kind: 'text', dir: 'out', from: 'Kd83Pq1z', to: 'Tamsin Reyes', status: 'delivered', when: 1, subject: 'on my way', body: 'on my way' });
+  assert.equal(p.q('[data-testid=wp-msg-who]').textContent, 'To Tamsin Reyes · Delivered');
   p.off(); await host.unload();
 });
 

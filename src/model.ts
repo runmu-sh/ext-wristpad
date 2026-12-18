@@ -13,6 +13,11 @@ const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) 
 const int = (v: unknown, d = 0) => Math.max(0, Math.round(num(v, d)));
 const bool = (v: unknown, d = false) => (typeof v === 'boolean' ? v : typeof v === 'number' ? v !== 0 : d);
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+/** Game text: the contract strips ANSI on the server; a stray escape sequence is dropped here too, never shown raw. */
+// eslint-disable-next-line no-control-regex
+const ANSI = /\u001b\[[0-9;?]*[ -\/]*[@-~]|\u001b[@-_]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+export const clean = (v: unknown, d = '') => str(v, d).replace(ANSI, '');
+const dirOf = (v: unknown): 'in' | 'out' => (v === 'out' ? 'out' : 'in');
 const oneOf = <T extends string>(v: unknown, all: readonly T[], d: T): T => (all.includes(String(v ?? '').toLowerCase() as T) ? (String(v).toLowerCase() as T) : d);
 
 export const FAMILIES: readonly PadFamily[] = ['standard', 'refurbished', 'pro', 'slimline', 'rugged', 'courier', 'milspec', 'cyberpad'];
@@ -49,9 +54,9 @@ export function appOf(v: unknown): WristpadApp | null {
 
 export function latestOf(v: unknown): WristpadLatest | null {
   if (!isObj(v)) return null;
-  const text = str(v.text);
+  const text = clean(v.text);
   if (!text && !str(v.from)) return null;
-  return { app: str(v.app).toLowerCase(), from: str(v.from), kind: str(v.kind), text, when: num(v.when), read: bool(v.read) };
+  return { app: str(v.app).toLowerCase(), from: clean(v.from), kind: str(v.kind), text, when: num(v.when), read: bool(v.read) };
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -127,14 +132,27 @@ export function statusOf(data: unknown): WristpadStatus | null {
 
 export function noteOf(data: unknown): WristpadNote | null {
   if (!isObj(data)) return null;
-  const text = str(data.text).trim();
+  const text = clean(data.text).trim();
   if (!text) return null;
   return { app: str(data.app).toLowerCase(), kind: str(data.kind).toLowerCase(), text, when: num(data.when) };
 }
 
+/**
+ * A note's text for a toast or shade row whose label already names the kind: the game's own leading tag
+ * ("[TEXT] ", "[MAIL] ") is left off when it says the same as the label.
+ */
+export function noteBody(n: { kind: string; text: string }): string {
+  const m = /^\[([A-Za-z]+)\]\s+/.exec(n.text);
+  if (!m) return n.text;
+  const label = (NOTE_KIND[n.kind] ?? '').toLowerCase();
+  return m[1]!.toLowerCase() === n.kind || m[1]!.toLowerCase() === label ? n.text.slice(m[0].length) : n.text;
+}
+
 export function resultOf(data: unknown): WristpadResult | null {
   if (!isObj(data) || typeof data.ok !== 'boolean') return null;
-  return { action: str(data.action).toLowerCase(), ok: data.ok, text: str(data.text) };
+  const out: WristpadResult = { action: str(data.action).toLowerCase(), ok: data.ok, text: clean(data.text), app: str(data.app).trim().toLowerCase() };
+  if (typeof data.on === 'boolean') out.on = data.on;
+  return out;
 }
 
 export function bankOf(data: unknown): WristpadBank | null {
@@ -149,7 +167,8 @@ export function mailRowOf(v: unknown): WristpadMailRow | null {
   if (!isObj(v)) return null;
   const n = int(v.n);
   if (!n) return null;
-  return { n, kind: str(v.kind), from: str(v.from), when: num(v.when), subject: str(v.subject), unread: bool(v.unread) };
+  const dir = dirOf(v.dir);
+  return { n, kind: str(v.kind), dir, from: clean(v.from), to: dir === 'out' ? clean(v.to) : '', status: dir === 'out' ? str(v.status).toLowerCase() : '', when: num(v.when), subject: clean(v.subject), unread: dir === 'in' && bool(v.unread) };
 }
 
 export function mailOf(data: unknown): WristpadMail | null {
@@ -162,7 +181,8 @@ export function messageOf(data: unknown): WristpadMessage | null {
   if (!isObj(data)) return null;
   const n = int(data.n);
   if (!n) return null;
-  return { n, kind: str(data.kind), from: str(data.from), when: num(data.when), subject: str(data.subject), body: str(data.body) };
+  const dir = dirOf(data.dir);
+  return { n, kind: str(data.kind), dir, from: clean(data.from), to: dir === 'out' ? clean(data.to) : '', status: dir === 'out' ? str(data.status).toLowerCase() : '', when: num(data.when), subject: clean(data.subject), body: clean(data.body) };
 }
 
 // ─── the look (CONTRACT "Client rules") ───

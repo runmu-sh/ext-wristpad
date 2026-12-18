@@ -23,6 +23,7 @@ var COPY = {
   home: "Home",
   alertsKey: "Alerts",
   fold: "Fold the wristpad to a rail, or open it again",
+  lightWord: "Light",
   light: (on) => on ? "Light: on. Turn it off" : "Light: off. Turn it on",
   statusBar: "Status bar: open alerts",
   closeShade: "Close alerts",
@@ -99,6 +100,8 @@ var COPY = {
   storedUnread: (stored, unread) => `${stored} stored \xB7 ${unread} unread`,
   noMessages: "No messages.",
   from: "From",
+  toWho: (who) => who ? `To ${who}` : "",
+  mailStatus: { held: "Held", sent: "Sent", delivered: "Delivered", bounced: "Bounced", transit: "In transit" },
   // states
   loading: "Loading",
   disconnected: "Disconnected",
@@ -449,6 +452,7 @@ var ICONS = {
   bank: [P("M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18")],
   outfit: [P("M12 3 20 6v6c0 4.8-3.4 7.9-8 9-4.6-1.1-8-4.2-8-9V6z"), P("m8.8 12 2.2 2.2 4.2-4.4")],
   messages: [["rect", { x: "3", y: "6", width: "18", height: "12" }], P("m3 7 9 6 9-6")],
+  send: [P("M3 11 21 4l-7 17-3-7z"), P("m11 14 10-10")],
   radio: [["circle", { cx: "12", cy: "12", r: "1.8" }], P("M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6")],
   map: [P("M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"), P("M9 4v14M15 6v14")],
   gigs: [["rect", { x: "3", y: "7.5", width: "18", height: "12.5" }], P("M9 7.5V5h6v2.5M3 12.5h18")],
@@ -554,6 +558,9 @@ var num = (v, d = 0) => typeof v === "number" && Number.isFinite(v) ? v : typeof
 var int = (v, d = 0) => Math.max(0, Math.round(num(v, d)));
 var bool = (v, d = false) => typeof v === "boolean" ? v : typeof v === "number" ? v !== 0 : d;
 var list = (v) => Array.isArray(v) ? v : [];
+var ANSI = /\u001b\[[0-9;?]*[ -\/]*[@-~]|\u001b[@-_]|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g;
+var clean = (v, d = "") => str(v, d).replace(ANSI, "");
+var dirOf = (v) => v === "out" ? "out" : "in";
 var oneOf = (v, all, d) => all.includes(String(v ?? "").toLowerCase()) ? String(v).toLowerCase() : d;
 var FAMILIES = ["standard", "refurbished", "pro", "slimline", "rugged", "courier", "milspec", "cyberpad"];
 var KINDS = ["worn", "implant", "carried", "held"];
@@ -590,9 +597,9 @@ function appOf(v) {
 }
 function latestOf(v) {
   if (!isObj(v)) return null;
-  const text = str(v.text);
+  const text = clean(v.text);
   if (!text && !str(v.from)) return null;
-  return { app: str(v.app).toLowerCase(), from: str(v.from), kind: str(v.kind), text, when: num(v.when), read: bool(v.read) };
+  return { app: str(v.app).toLowerCase(), from: clean(v.from), kind: str(v.kind), text, when: num(v.when), read: bool(v.read) };
 }
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -653,13 +660,21 @@ function statusOf(data) {
 }
 function noteOf(data) {
   if (!isObj(data)) return null;
-  const text = str(data.text).trim();
+  const text = clean(data.text).trim();
   if (!text) return null;
   return { app: str(data.app).toLowerCase(), kind: str(data.kind).toLowerCase(), text, when: num(data.when) };
 }
+function noteBody(n) {
+  const m = /^\[([A-Za-z]+)\]\s+/.exec(n.text);
+  if (!m) return n.text;
+  const label = (NOTE_KIND[n.kind] ?? "").toLowerCase();
+  return m[1].toLowerCase() === n.kind || m[1].toLowerCase() === label ? n.text.slice(m[0].length) : n.text;
+}
 function resultOf(data) {
   if (!isObj(data) || typeof data.ok !== "boolean") return null;
-  return { action: str(data.action).toLowerCase(), ok: data.ok, text: str(data.text) };
+  const out = { action: str(data.action).toLowerCase(), ok: data.ok, text: clean(data.text), app: str(data.app).trim().toLowerCase() };
+  if (typeof data.on === "boolean") out.on = data.on;
+  return out;
 }
 function bankOf(data) {
   if (!isObj(data) || !Array.isArray(data.accounts)) return null;
@@ -672,7 +687,8 @@ function mailRowOf(v) {
   if (!isObj(v)) return null;
   const n = int(v.n);
   if (!n) return null;
-  return { n, kind: str(v.kind), from: str(v.from), when: num(v.when), subject: str(v.subject), unread: bool(v.unread) };
+  const dir = dirOf(v.dir);
+  return { n, kind: str(v.kind), dir, from: clean(v.from), to: dir === "out" ? clean(v.to) : "", status: dir === "out" ? str(v.status).toLowerCase() : "", when: num(v.when), subject: clean(v.subject), unread: dir === "in" && bool(v.unread) };
 }
 function mailOf(data) {
   if (!isObj(data) || !Array.isArray(data.rows)) return null;
@@ -683,7 +699,8 @@ function messageOf(data) {
   if (!isObj(data)) return null;
   const n = int(data.n);
   if (!n) return null;
-  return { n, kind: str(data.kind), from: str(data.from), when: num(data.when), subject: str(data.subject), body: str(data.body) };
+  const dir = dirOf(data.dir);
+  return { n, kind: str(data.kind), dir, from: clean(data.from), to: dir === "out" ? clean(data.to) : "", status: dir === "out" ? str(data.status).toLowerCase() : "", when: num(data.when), subject: clean(data.subject), body: clean(data.body) };
 }
 var SHELL_OF = {
   standard: "polymer",
@@ -789,6 +806,7 @@ var DECLARE_MAX = 1e3;
 var WIDTH = { open: 392, openMin: 300, max: 480, rail: 72 };
 var NOTES_MAX = 30;
 var TOAST_MS = 4200;
+var OPEN_WAIT_MS = 1500;
 var PANEL_APPS = { spacebook: "spacebook", board: "mesh", mesh: "mesh" };
 var put = (el, ...kids) => el.replaceChildren(...kids.filter(Boolean));
 var isTrue = (v) => v === true;
@@ -1035,11 +1053,19 @@ var index_default = defineExtension({
         push({ kind: "message", n, data: null, error: "" });
         if (sid) void send(sid, "Wristpad.Read", { n });
       };
+      const pendingOpen = /* @__PURE__ */ new Map();
+      const openedToast = (key, title) => lcdToast(title, COPY.opened(title), glyphOf(key));
       const openOnPad = (a) => {
         if (!sid) return;
         void send(sid, "Wristpad.Open", { app: a.key });
-        lcdToast(a.title, COPY.opened(a.title), glyphOf(a.key));
+        const was2 = pendingOpen.get(a.key);
+        if (was2) clearTimeout(was2);
+        pendingOpen.set(a.key, setTimeout(() => {
+          pendingOpen.delete(a.key);
+          openedToast(a.key, a.title);
+        }, OPEN_WAIT_MS));
       };
+      const appTitle = (key) => pad()?.apps.find((x) => x.key === key)?.title ?? "";
       const launch = async (a) => {
         if (a.key === "device") {
           if (folded) setFold(false);
@@ -1141,7 +1167,7 @@ var index_default = defineExtension({
             openShade();
           } },
           icon(glyphOf(n.app)),
-          h("span", { class: "tb" }, h("span", { class: "tk" }, NOTE_KIND[n.kind] ?? COPY.noteKind, h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "tt" }, n.text))
+          h("span", { class: "tb" }, h("span", { class: "tk" }, NOTE_KIND[n.kind] ?? COPY.noteKind, h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "tt" }, noteBody(n)))
         )));
         flyout.classList.add("on");
         if (flyTimer) clearTimeout(flyTimer);
@@ -1412,8 +1438,13 @@ var index_default = defineExtension({
           ...m.rows.length ? m.rows.map((r) => h(
             "button",
             keyed(`mail${r.n}`, { class: "mail", type: "button", "data-testid": "wp-mail-row", "data-n": String(r.n), ...r.unread ? { "data-unread": "" } : {}, onclick: () => readMessage(r.n) }),
-            icon(r.kind === "text" || r.kind === "pm" ? "messages" : "messages"),
-            h("span", { class: "grow" }, h("b", {}, r.subject || r.from), h("small", {}, r.from)),
+            icon(r.dir === "out" ? "send" : "messages"),
+            h(
+              "span",
+              { class: "grow" },
+              h("b", {}, r.subject || (r.dir === "out" ? r.to : r.from)),
+              h("small", {}, r.dir === "out" ? [COPY.toWho(r.to), COPY.mailStatus[r.status] ?? r.status].filter(Boolean).join(" \xB7 ") : r.from)
+            ),
             h("span", { class: "ago" }, agoOf(r.when))
           )) : [h("p", { class: "fine" }, COPY.noMessages)]
         )];
@@ -1426,7 +1457,13 @@ var index_default = defineExtension({
         return [statusBar(st), head, h(
           "div",
           { class: "body", "data-testid": "wp-message" },
-          h("div", { class: "msg-h" }, h("b", { "data-testid": "wp-msg-subject" }, d.subject), h("small", {}, `${COPY.from} ${d.from}`), h("small", {}, ((a) => a === "now" ? COPY.justNow : a ? COPY.agoText(a) : "")(agoOf(d.when)))),
+          h(
+            "div",
+            { class: "msg-h" },
+            h("b", { "data-testid": "wp-msg-subject" }, d.subject),
+            h("small", { "data-testid": "wp-msg-who" }, d.dir === "out" ? [COPY.toWho(d.to), COPY.mailStatus[d.status] ?? d.status].filter(Boolean).join(" \xB7 ") : `${COPY.from} ${d.from}`),
+            h("small", {}, ((a) => a === "now" ? COPY.justNow : a ? COPY.agoText(a) : "")(agoOf(d.when)))
+          ),
           h("p", { class: "msg-b", "data-testid": "wp-msg-body" }, d.body)
         )];
       };
@@ -1456,7 +1493,7 @@ var index_default = defineExtension({
             "li",
             { class: "note", "data-testid": "wp-note" },
             icon(glyphOf(n.app)),
-            h("span", { class: "nb" }, h("span", { class: "tk" }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "nt" }, n.text))
+            h("span", { class: "nb" }, h("span", { class: "tk" }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "nt" }, n.from ? n.text : noteBody(n)))
           ))) : h("p", { class: "fine" }, COPY.noNotes),
           h("button", keyed("closeshade", { class: "handle", type: "button", "aria-label": COPY.closeShade, title: COPY.closeShade, onclick: back }), h("i", {}))
         )];
@@ -1542,7 +1579,7 @@ var index_default = defineExtension({
           restoreNow();
         },
         note: (n) => {
-          lcdToast(NOTE_KIND[n.kind] ?? COPY.noteKind, n.text, glyphOf(n.app));
+          lcdToast(NOTE_KIND[n.kind] ?? COPY.noteKind, noteBody(n), glyphOf(n.app));
           if (folded) {
             showFlyout([n], true);
             for (const b of strip.querySelectorAll(`[data-app="${n.app}"]`)) {
@@ -1560,7 +1597,19 @@ var index_default = defineExtension({
             draw();
             return;
           }
-          if (r.text) lcdToast(r.ok ? COPY.title : r.action || COPY.title, r.text, r.action === "light" ? "light" : "bell");
+          const title = r.app ? appTitle(r.app) || r.app : "";
+          if (r.action === "open" && r.app) {
+            const t = pendingOpen.get(r.app);
+            if (t) {
+              clearTimeout(t);
+              pendingOpen.delete(r.app);
+            }
+            if (r.ok) {
+              if (t) openedToast(r.app, title);
+              return;
+            }
+          }
+          if (r.text) lcdToast(title || (r.action === "light" ? COPY.lightWord : COPY.title), r.text, r.action === "light" ? "light" : r.app ? glyphOf(r.app) : "bell");
         },
         bank: (d) => {
           const b = bankOf(d);
@@ -1606,6 +1655,8 @@ var index_default = defineExtension({
       set?.add(answer);
       return () => {
         clearInterval(clock);
+        for (const t of pendingOpen.values()) clearTimeout(t);
+        pendingOpen.clear();
         if (sizeTimer) clearTimeout(sizeTimer);
         closeFlyout();
         set?.delete(answer);
@@ -1760,6 +1811,7 @@ export {
   agoOf,
   appOf,
   bankOf,
+  clean,
   clockOf,
   ctimeSeconds,
   dateLine,
@@ -1772,6 +1824,7 @@ export {
   mailOf,
   mailRowOf,
   messageOf,
+  noteBody,
   noteOf,
   padBacklight,
   padOf,

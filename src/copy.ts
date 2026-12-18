@@ -20,6 +20,7 @@ export const COPY = {
   home: 'Home',
   alertsKey: 'Alerts',
   fold: 'Fold the wristpad to a rail, or open it again',
+  lightWord: 'Light',
   light: (on: boolean) => (on ? 'Light: on. Turn it off' : 'Light: off. Turn it on'),
   statusBar: 'Status bar: open alerts',
   closeShade: 'Close alerts',
@@ -97,6 +98,8 @@ export const COPY = {
   storedUnread: (stored: number, unread: number) => `${stored} stored · ${unread} unread`,
   noMessages: 'No messages.',
   from: 'From',
+  toWho: (who: string) => (who ? `To ${who}` : ''),
+  mailStatus: { held: 'Held', sent: 'Sent', delivered: 'Delivered', bounced: 'Bounced', transit: 'In transit' } as Record<string, string>,
   // states
   loading: 'Loading',
   disconnected: 'Disconnected',

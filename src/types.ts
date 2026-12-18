@@ -49,14 +49,21 @@ export interface WristpadStatus {
 /** `Wristpad.Note`: a live event (never kept from a replay). */
 export interface WristpadNote { app: string; kind: string; text: string; when: number }
 /** `Wristpad.Result`: the answer to an action, in the game's words. */
-export interface WristpadResult { action: string; ok: boolean; text: string }
+export interface WristpadResult {
+  action: string; ok: boolean; text: string;
+  /** Run/Stop/Open: the app key it was about ('' when the game does not say). */
+  app: string;
+  /** Light: the light's state afterwards, when the game says. */
+  on?: boolean;
+}
 export interface WristpadBank {
   accounts: Array<{ number: string; label: string; balance: string; primary: boolean }>;
   log: Array<{ date: string; time: string; text: string; amount: string; balance: string }>;
 }
-export interface WristpadMailRow { n: number; kind: string; from: string; when: number; subject: string; unread: boolean }
+/** `dir` in|out; an outgoing message also has `to` and `status` (held|sent|delivered|bounced, or ''). */
+export interface WristpadMailRow { n: number; kind: string; dir: 'in' | 'out'; from: string; to: string; status: string; when: number; subject: string; unread: boolean }
 export interface WristpadMail { stored: number; unread: number; rows: WristpadMailRow[] }
-export interface WristpadMessage { n: number; kind: string; from: string; when: number; subject: string; body: string }
+export interface WristpadMessage { n: number; kind: string; dir: 'in' | 'out'; from: string; to: string; status: string; when: number; subject: string; body: string }
 
 /** The look the client derives from the pad (CONTRACT "Client rules"). */
 export type Shell = 'polymer' | 'yellowed' | 'gunmetal' | 'orange' | 'olive' | 'black' | 'bare';

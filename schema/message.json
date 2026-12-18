@@ -1,5 +1,5 @@
 {
-  "$comment": "Wristpad.Message: one message, the answer to Wristpad.Read (it is marked read).",
+  "$comment": "Wristpad.Message: one message, the answer to Wristpad.Read (it is marked read). dir in|out; outgoing ones also carry to and status.",
   "type": "object",
   "required": [
     "n"
@@ -21,6 +21,19 @@
       "type": "string"
     },
     "body": {
+      "type": "string"
+    },
+    "dir": {
+      "type": "string",
+      "enum": [
+        "in",
+        "out"
+      ]
+    },
+    "to": {
+      "type": "string"
+    },
+    "status": {
       "type": "string"
     }
   }

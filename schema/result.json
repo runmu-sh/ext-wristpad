@@ -1,5 +1,5 @@
 {
-  "$comment": "Wristpad.Result: the answer to an action, in the game's own words.",
+  "$comment": "Wristpad.Result: the answer to an action, in the game's own words. Additive: app (Run/Stop/Open), on (Light: the state afterwards).",
   "type": "object",
   "required": [
     "action",
@@ -14,6 +14,12 @@
     },
     "text": {
       "type": "string"
+    },
+    "app": {
+      "type": "string"
+    },
+    "on": {
+      "type": "boolean"
     }
   }
 }

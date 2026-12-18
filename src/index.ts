@@ -14,7 +14,7 @@ import { COPY } from './copy';
 import { SKIN_CSS } from './skin';
 import { chevron, crack, icon, scuff, seg7, signal, silhouette } from './icons';
 import {
-  NOTE_KIND, agoOf, bankOf, dateLine, glyphOf, hhmm, icNow, mailOf, messageOf, noteOf, padBacklight, portRow, resultOf,
+  NOTE_KIND, agoOf, bankOf, dateLine, glyphOf, hhmm, icNow, mailOf, messageOf, noteBody, noteOf, padBacklight, portRow, resultOf,
   shellOf, statusOf, storageSegments, tilesOf, wearOf,
 } from './model';
 import { SETTINGS, type Backlight, type WristpadApi, type WristpadApp, type WristpadMail, type WristpadNote, type WristpadResult, type WristpadStatus, type WristpadView } from './types';
@@ -35,6 +35,8 @@ export const WIDTH = { open: 392, openMin: 300, max: 480, rail: 72 } as const;
 /** Live notes kept per session for the shade. */
 const NOTES_MAX = 30;
 const TOAST_MS = 4200;
+/** How long an Open waits for the game's Result before it says "opened" anyway. */
+const OPEN_WAIT_MS = 1500;
 /** Programs the companion draws itself; the rest run on the pad (`Wristpad.Open`). */
 const PANEL_APPS: Record<string, string> = { spacebook: 'spacebook', board: 'mesh', mesh: 'mesh' };
 
@@ -196,7 +198,18 @@ export default defineExtension({
       const openBank = () => { push({ kind: 'bank', data: null, error: '' }); if (sid) void send(sid, 'Wristpad.Bank', {}); };
       const openMessages = () => { push({ kind: 'messages', error: '' }); if (sid) void send(sid, 'Wristpad.Mail', {}); };
       const readMessage = (n: number) => { push({ kind: 'message', n, data: null, error: '' }); if (sid) void send(sid, 'Wristpad.Read', { n }); };
-      const openOnPad = (a: { key: string; title: string }) => { if (!sid) return; void send(sid, 'Wristpad.Open', { app: a.key }); lcdToast(a.title, COPY.opened(a.title), glyphOf(a.key)); };
+      /** Open waits for the game's Result (it answers every Open): "opened" on ok, the app's own refusal otherwise.
+       *  A game that does not answer still gets the "opened" toast after OPEN_WAIT_MS. */
+      const pendingOpen = new Map<string, ReturnType<typeof setTimeout>>();
+      const openedToast = (key: string, title: string) => lcdToast(title, COPY.opened(title), glyphOf(key));
+      const openOnPad = (a: { key: string; title: string }) => {
+        if (!sid) return;
+        void send(sid, 'Wristpad.Open', { app: a.key });
+        const was = pendingOpen.get(a.key);
+        if (was) clearTimeout(was);
+        pendingOpen.set(a.key, setTimeout(() => { pendingOpen.delete(a.key); openedToast(a.key, a.title); }, OPEN_WAIT_MS));
+      };
+      const appTitle = (key: string) => pad()?.apps.find((x) => x.key === key)?.title ?? '';
       const launch = async (a: WristpadApp | { key: string; title: string; state: string; why: string }) => {
         if (a.key === 'device') { if (folded) setFold(false); push({ kind: 'device' }); return; }
         if ((a.state === 'blocked' || a.state === 'nomodule') && a.why) { if (folded) setFold(false); lcdToast(a.title, a.why, glyphOf(a.key)); return; }
@@ -251,7 +264,7 @@ export default defineExtension({
         flyout.style.top = `${Math.round(r.top + 70)}px`;
         flyout.setAttribute('data-backlight', root.getAttribute('data-backlight') ?? 'amber');
         put(flyout, ...list.slice(0, 4).map((n, i) => h('button', { class: 'toast', type: 'button', 'data-testid': 'wp-fly-note', 'data-k': `fly${i}`, onclick: () => { closeFlyout(); setFold(false); openShade(); } },
-          icon(glyphOf(n.app)), h('span', { class: 'tb' }, h('span', { class: 'tk' }, NOTE_KIND[n.kind] ?? COPY.noteKind, h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'tt' }, n.text)))));
+          icon(glyphOf(n.app)), h('span', { class: 'tb' }, h('span', { class: 'tk' }, NOTE_KIND[n.kind] ?? COPY.noteKind, h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'tt' }, noteBody(n))))));
         flyout.classList.add('on');
         if (flyTimer) clearTimeout(flyTimer);
         flyTimer = auto ? setTimeout(closeFlyout, TOAST_MS) : null;
@@ -460,7 +473,8 @@ export default defineExtension({
         return [statusBar(st), head, h('div', { class: 'body', 'data-testid': 'wp-mail' },
           sec(COPY.storedUnread(m.stored, m.unread)),
           ...(m.rows.length ? m.rows.map((r) => h('button', keyed(`mail${r.n}`, { class: 'mail', type: 'button', 'data-testid': 'wp-mail-row', 'data-n': String(r.n), ...(r.unread ? { 'data-unread': '' } : {}), onclick: () => readMessage(r.n) }),
-            icon(r.kind === 'text' || r.kind === 'pm' ? 'messages' : 'messages'), h('span', { class: 'grow' }, h('b', {}, r.subject || r.from), h('small', {}, r.from)), h('span', { class: 'ago' }, agoOf(r.when))))
+            icon(r.dir === 'out' ? 'send' : 'messages'), h('span', { class: 'grow' }, h('b', {}, r.subject || (r.dir === 'out' ? r.to : r.from)),
+              h('small', {}, r.dir === 'out' ? [COPY.toWho(r.to), COPY.mailStatus[r.status] ?? r.status].filter(Boolean).join(' · ') : r.from)), h('span', { class: 'ago' }, agoOf(r.when))))
             : [h('p', { class: 'fine' }, COPY.noMessages)]))];
       };
 
@@ -470,7 +484,8 @@ export default defineExtension({
         if (!v.data) return [statusBar(st), head, h('div', { class: 'body' }, h('div', { class: 'state', role: 'status' }, h('span', { class: 'big dots' }, COPY.loading)))];
         const d = v.data;
         return [statusBar(st), head, h('div', { class: 'body', 'data-testid': 'wp-message' },
-          h('div', { class: 'msg-h' }, h('b', { 'data-testid': 'wp-msg-subject' }, d.subject), h('small', {}, `${COPY.from} ${d.from}`), h('small', {}, ((a) => (a === 'now' ? COPY.justNow : a ? COPY.agoText(a) : ''))(agoOf(d.when)))),
+          h('div', { class: 'msg-h' }, h('b', { 'data-testid': 'wp-msg-subject' }, d.subject),
+            h('small', { 'data-testid': 'wp-msg-who' }, d.dir === 'out' ? [COPY.toWho(d.to), COPY.mailStatus[d.status] ?? d.status].filter(Boolean).join(' · ') : `${COPY.from} ${d.from}`), h('small', {}, ((a) => (a === 'now' ? COPY.justNow : a ? COPY.agoText(a) : ''))(agoOf(d.when)))),
           h('p', { class: 'msg-b', 'data-testid': 'wp-msg-body' }, d.body))];
       };
 
@@ -484,7 +499,7 @@ export default defineExtension({
           h('div', { class: 'nhead' }, h('span', {}, COPY.notifications),
             live.length ? h('button', keyed('clear', { class: 'txt', type: 'button', 'data-testid': 'wp-clear', onclick: () => { if (sid) { notes.set(sid, []); unseen.set(sid, 0); setBadge(sid); } draw(); } }), COPY.clearAll) : null),
           list.length ? h('ul', { class: 'nlist', 'data-testid': 'wp-notes' }, ...list.map((n) => h('li', { class: 'note', 'data-testid': 'wp-note' }, icon(glyphOf(n.app)),
-            h('span', { class: 'nb' }, h('span', { class: 'tk' }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'nt' }, n.text)))))
+            h('span', { class: 'nb' }, h('span', { class: 'tk' }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h('span', { class: 'ago' }, agoOf(n.when))), h('span', { class: 'nt' }, n.from ? n.text : noteBody(n))))))
             : h('p', { class: 'fine' }, COPY.noNotes),
           h('button', keyed('closeshade', { class: 'handle', type: 'button', 'aria-label': COPY.closeShade, title: COPY.closeShade, onclick: back }), h('i', {})))];
       };
@@ -557,7 +572,7 @@ export default defineExtension({
       const answer: Answer = {
         status: () => { draw(); restoreNow(); },
         note: (n) => {
-          lcdToast(NOTE_KIND[n.kind] ?? COPY.noteKind, n.text, glyphOf(n.app));
+          lcdToast(NOTE_KIND[n.kind] ?? COPY.noteKind, noteBody(n), glyphOf(n.app));
           if (folded) { showFlyout([n], true); for (const b of strip.querySelectorAll(`[data-app="${n.app}"]`)) { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), TOAST_MS); } }
           draw();
         },
@@ -565,7 +580,13 @@ export default defineExtension({
           const v = top();
           const waiting = (v?.kind === 'bank' && r.action === 'bank' && !v.data) || (v?.kind === 'messages' && r.action === 'mail') || (v?.kind === 'message' && r.action === 'read' && !v.data);
           if (!r.ok && waiting && v && 'error' in v) { v.error = r.text; draw(); return; }
-          if (r.text) lcdToast(r.ok ? COPY.title : r.action || COPY.title, r.text, r.action === 'light' ? 'light' : 'bell');
+          const title = r.app ? appTitle(r.app) || r.app : '';
+          if (r.action === 'open' && r.app) {
+            const t = pendingOpen.get(r.app);
+            if (t) { clearTimeout(t); pendingOpen.delete(r.app); }
+            if (r.ok) { if (t) openedToast(r.app, title); return; }
+          }
+          if (r.text) lcdToast(title || (r.action === 'light' ? COPY.lightWord : COPY.title), r.text, r.action === 'light' ? 'light' : r.app ? glyphOf(r.app) : 'bell');
         },
         bank: (d) => { const b = bankOf(d); const v = top(); if (b && v?.kind === 'bank') { v.data = b; v.error = ''; draw(); } },
         mail: () => { const v = top(); if (v?.kind === 'messages') { v.error = ''; draw(); } },
@@ -584,7 +605,7 @@ export default defineExtension({
       restoreNow();
       const set = sid ? (answers.get(sid) ?? answers.set(sid, new Set()).get(sid)!) : null;
       set?.add(answer);
-      return () => { clearInterval(clock); if (sizeTimer) clearTimeout(sizeTimer); closeFlyout(); set?.delete(answer); root.removeEventListener('keydown', onKey); root.remove(); };
+      return () => { clearInterval(clock); for (const t of pendingOpen.values()) clearTimeout(t); pendingOpen.clear(); if (sizeTimer) clearTimeout(sizeTimer); closeFlyout(); set?.delete(answer); root.removeEventListener('keydown', onKey); root.remove(); };
     };
 
     const spec = {

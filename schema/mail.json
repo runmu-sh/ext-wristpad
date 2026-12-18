@@ -1,5 +1,5 @@
 {
-  "$comment": "Wristpad.Mail (in): the stored messages, numbered as the pad's own message commands. The outbound Wristpad.Mail {} request has no body.",
+  "$comment": "Wristpad.Mail (in): the stored messages, numbered as the pad's own message commands. The outbound Wristpad.Mail {} request has no body. dir in|out; outgoing ones also carry to and status.",
   "type": "object",
   "required": [
     "rows"
@@ -36,6 +36,19 @@
           },
           "unread": {
             "type": "boolean"
+          },
+          "dir": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "to": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
           }
         }
       }

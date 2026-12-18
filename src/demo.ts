@@ -43,7 +43,7 @@ export function startDemo(sink: DemoSink) {
         case 'Wristpad.Light':
           if (!st.light?.fitted) { later(80, () => sink.result({ action: 'light', ok: false, text: 'Your wristpad has no flashlight module fitted.' })); break; }
           st.light.on = typeof data?.on === 'boolean' ? data.on : !st.light.on;
-          later(120, () => { sink.result({ action: 'light', ok: true, text: st.light.on ? 'You switch on your wristpad light.' : 'You switch off your wristpad light.' }); sink.status(structuredClone(st)); });
+          later(120, () => { sink.result({ action: 'light', ok: true, on: st.light.on, text: '' }); sink.status(structuredClone(st)); });
           break;
         case 'Wristpad.Run': case 'Wristpad.Stop': {
           const a = st.apps?.find((x: any) => x.key === app);
@@ -51,7 +51,7 @@ export function startDemo(sink: DemoSink) {
           later(200, () => sink.status(structuredClone(st)));
           break;
         }
-        case 'Wristpad.Open': later(150, () => sink.result({ action: 'open', ok: true, text: '' })); break;
+        case 'Wristpad.Open': later(150, () => sink.result({ action: 'open', app, ok: true, text: '' })); break;
         case 'Wristpad.Bank':
           if (!st.bank) later(150, () => sink.result({ action: 'bank', ok: false, text: 'BankCorp needs a carrier.' }));
           else later(150, () => sink.bank(structuredClone(BANK)));
