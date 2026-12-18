@@ -34,7 +34,6 @@ export const COPY = {
   ports: (open: number, used: number, sealed: number) =>
     [open ? `${open} open` : '', used ? `${used} in use` : '', sealed ? `${sealed} sealed` : ''].filter(Boolean).join(', ') || 'No ports',
   portsLabel: 'Ports',
-  enc: (n: number) => `Enc·${n}`,
   idOn: (id: string) => `ID ${id}`,
   // status bar and link line
   running: (names: string[]) => (names.length ? `Running: ${names.join(', ')}` : 'Nothing running'),
@@ -88,7 +87,6 @@ export const COPY = {
   // bank
   bank: 'BankCorp',
   primary: 'Primary',
-  slogan: 'Bank. Since before.',
   statement: 'Statement',
   noStatement: 'No entries yet.',
   bankNote: 'Deposits and withdrawals need cash in hand at a BankCorp terminal.',

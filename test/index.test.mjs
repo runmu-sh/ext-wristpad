@@ -45,7 +45,7 @@ const clone = (x) => structuredClone(x);
 test('manifest: id, activation, the Wristpad 1 package with a schema for every CONTRACT message', () => {
   const m = PKG.muclient;
   assert.equal(PKG.name, '@runmu.sh/ext-wristpad');
-  assert.equal(PKG.version, '0.1.0');
+  assert.equal(PKG.version, '0.1.1');
   assert.equal(m.id, 'wristpad');
   assert.equal(m.displayName, 'Torchship Wristpad Companion');
   assert.deepEqual(m.activation, ['onGmcp:Wristpad']);
@@ -173,7 +173,7 @@ test('client rules: shell, wear and backlight from family and condition', () => 
   assert.equal(M.wearOf(pad('refurbished')), 'salvaged');
   for (const c of ['damaged', 'critical', 'wrecked']) assert.equal(M.wearOf(pad('pro', c)), 'salvaged');
   assert.equal(M.wearOf(pad('pro', 'worn')), 'used');
-  assert.equal(M.wearOf(pad('standard')), 'used');
+  assert.equal(M.wearOf(pad('standard')), 'salvaged');
   for (const f of ['pro', 'slimline', 'milspec', 'courier', 'rugged']) assert.equal(M.wearOf(pad(f)), 'clean', f);
   assert.equal(M.padBacklight(pad('milspec')), 'green');
   assert.equal(M.padBacklight(pad('standard')), 'amber');
@@ -292,7 +292,7 @@ test('home: case, cap, ID card, link line, feed, grid and the serial plate (refu
   assert.match(p.q('[data-app=messages]').getAttribute('aria-label'), /2 new/);
   // ports: one plugged, one open, one epoxied
   assert.deepEqual(p.all('[data-testid=wp-ports] i').map((i) => i.className), ['p', '', 'x']);
-  assert.equal(p.q('[data-testid=wp-plate]').textContent, 'Refurbished Wristpad · Enc·1 · ID zz01ab');
+  assert.equal(p.q('[data-testid=wp-plate]').textContent, 'ID zz01ab');
   // the light pip: fitted, off
   assert.equal(p.q('[data-testid=wp-light]').getAttribute('aria-pressed'), 'false');
   // storage meter: 2080 of 2500 used, 83%
@@ -318,7 +318,7 @@ test('a clean pro pad: gunmetal, clean, linked, lit, no epoxy; a borrowed standa
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.standard);
   assert.equal(p.q('[data-testid=wp-name]').textContent, 'Borrowed pad');
   assert.equal(p.q('[data-testid=wp-light]'), null, 'no pip without a light');
-  assert.equal(p.q('.wp').getAttribute('data-wear'), 'used');
+  assert.equal(p.q('.wp').getAttribute('data-wear'), 'salvaged', 'a street pad shows its repairs');
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.cyber);
   assert.equal(p.q('.wp').getAttribute('data-shell'), 'bare');
   assert.equal(p.q('[data-testid=wp-ports]'), null, 'a cyberpad has no ports');

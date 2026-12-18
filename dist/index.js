@@ -36,7 +36,6 @@ var COPY = {
   storageUnknown: "Storage unknown",
   ports: (open, used, sealed) => [open ? `${open} open` : "", used ? `${used} in use` : "", sealed ? `${sealed} sealed` : ""].filter(Boolean).join(", ") || "No ports",
   portsLabel: "Ports",
-  enc: (n) => `Enc\xB7${n}`,
   idOn: (id) => `ID ${id}`,
   // status bar and link line
   running: (names) => names.length ? `Running: ${names.join(", ")}` : "Nothing running",
@@ -90,7 +89,6 @@ var COPY = {
   // bank
   bank: "BankCorp",
   primary: "Primary",
-  slogan: "Bank. Since before.",
   statement: "Statement",
   noStatement: "No entries yet.",
   bankNote: "Deposits and withdrawals need cash in hand at a BankCorp terminal.",
@@ -369,7 +367,6 @@ var LAYOUT = `
 .wp .fine{font-size:12px;margin:12px 0 0;color:var(--wp-faint)}
 .wp .acct{display:flex;flex-direction:column;gap:4px;padding:16px;border:2px solid var(--wp-lcd);margin-top:8px}
 .wp .acct .al{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.wp .acct .slogan{font-size:12px;font-style:italic;opacity:.8}
 .wp .acct .holder{font-size:13px}
 .wp .acct .bal{display:flex;align-items:baseline;gap:8px;margin-top:6px}
 .wp .acct .amt{font-size:40px;line-height:1;font-variant-numeric:tabular-nums;color:var(--wp-lcd-hi);overflow-wrap:anywhere}
@@ -719,10 +716,9 @@ var SHELL_OF = {
 };
 var shellOf = (pad) => pad ? SHELL_OF[pad.family] : "polymer";
 function wearOf(pad) {
-  if (!pad) return "used";
-  if (pad.family === "refurbished" || pad.condition === "damaged" || pad.condition === "critical" || pad.condition === "wrecked") return "salvaged";
+  if (!pad) return "salvaged";
+  if (pad.family === "standard" || pad.family === "refurbished" || pad.condition === "damaged" || pad.condition === "critical" || pad.condition === "wrecked") return "salvaged";
   if (pad.condition === "worn") return "used";
-  if (pad.family === "standard") return "used";
   return "clean";
 }
 function padBacklight(pad) {
@@ -1224,7 +1220,10 @@ var index_default = defineExtension({
           h("i", { class: "edgewear" }),
           scuff("left:22px;top:52%", "M0 0 C 18 3, 40 4, 70 9"),
           scuff("left:140px;top:88%", "M0 4 C 14 2, 26 1, 44 0"),
+          scuff("right:4px;top:38%", "M8 0 C 5 10, 3 18, 6 28 M9 22 C 7 30, 5 36, 4 44"),
           h("i", { class: "kapton", style: "left:-10px;top:30%;transform:rotate(-8deg)" }),
+          h("i", { class: "kapton", style: "right:-6px;bottom:22%;transform:rotate(-38deg)" }),
+          h("i", { class: "kapton", style: "left:96px;top:-6px;width:40px;transform:rotate(4deg)" }),
           sealed ? h("i", { class: "kapton", style: "right:24px;bottom:58px;width:40px;height:16px;transform:rotate(5deg)" }) : null
         );
         const u = deco.querySelectorAll(".scuff");
@@ -1239,7 +1238,7 @@ var index_default = defineExtension({
         const p = st?.available ? st.pad : null;
         const row = portRow(p);
         const open = [...row].filter((c) => c === "o").length, used = [...row].filter((c) => c === "p").length, sealed = [...row].filter((c) => c === "x").length;
-        const plate = p ? [p.label, COPY.enc(p.encryption), st?.account.id ? COPY.idOn(st.account.id) : ""].filter(Boolean) : [];
+        const plate = p && st?.account.id ? [COPY.idOn(st.account.id)] : [];
         put(
           portrow,
           row ? h("span", { class: "ports", role: "img", "data-testid": "wp-ports", "aria-label": `${COPY.portsLabel}: ${COPY.ports(open, used, sealed)}` }, ...[...row].map((c) => h("i", { class: c === "o" ? "" : c }))) : null,
@@ -1418,7 +1417,6 @@ var index_default = defineExtension({
             "div",
             { class: "acct", "data-testid": "wp-acct" },
             h("div", { class: "al" }, h("span", {}, a.label || COPY.bank), h("span", {}, a.number ? `#${a.number}` : "")),
-            a.primary ? h("span", { class: "slogan" }, COPY.slogan) : null,
             h("div", { class: "bal" }, h("span", { class: "amt" }, a.balance)),
             a.primary ? h("span", { class: "plate on", style: "align-self:flex-start" }, COPY.primary) : null
           )),

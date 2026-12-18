@@ -203,12 +203,12 @@ export const SHELL_OF: Record<PadFamily, Shell> = {
 };
 export const shellOf = (pad: WristpadPad | null): Shell => (pad ? SHELL_OF[pad.family] : 'polymer');
 
-/** refurbished or damaged/critical/wrecked → salvaged; worn → used; standard good → used; the rest good → clean. */
+/** The street pads (standard, refurbished) and any damaged/critical/wrecked pad → salvaged (tape, cracked lens,
+ *  brownouts); a worn premium pad → used; the rest good → clean. */
 export function wearOf(pad: WristpadPad | null): Wear {
-  if (!pad) return 'used';
-  if (pad.family === 'refurbished' || pad.condition === 'damaged' || pad.condition === 'critical' || pad.condition === 'wrecked') return 'salvaged';
+  if (!pad) return 'salvaged';
+  if (pad.family === 'standard' || pad.family === 'refurbished' || pad.condition === 'damaged' || pad.condition === 'critical' || pad.condition === 'wrecked') return 'salvaged';
   if (pad.condition === 'worn') return 'used';
-  if (pad.family === 'standard') return 'used';
   return 'clean';
 }
 

@@ -265,7 +265,6 @@ const LAYOUT = `
 .wp .fine{font-size:12px;margin:12px 0 0;color:var(--wp-faint)}
 .wp .acct{display:flex;flex-direction:column;gap:4px;padding:16px;border:2px solid var(--wp-lcd);margin-top:8px}
 .wp .acct .al{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.wp .acct .slogan{font-size:12px;font-style:italic;opacity:.8}
 .wp .acct .holder{font-size:13px}
 .wp .acct .bal{display:flex;align-items:baseline;gap:8px;margin-top:6px}
 .wp .acct .amt{font-size:40px;line-height:1;font-variant-numeric:tabular-nums;color:var(--wp-lcd-hi);overflow-wrap:anywhere}

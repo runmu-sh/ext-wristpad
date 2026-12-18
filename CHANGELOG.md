@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- **Street pads look their age.** Standard and refurbished pads now show the full salvaged wear: tape on the case, a cracked lens corner, dead pixels, backlight bleed and the brownout flicker. Premium pads stay clean unless they are worn or damaged. Show wear and Reduce flicker still turn it off.
+- **A plainer serial plate.** The plate under the screen shows only the account ID. The model name is already on the cap, and the encryption rating is on the Device screen.
+- **BankCorp** no longer prints a slogan under the primary account.
+
 ## 0.1.0
 
-- First release. The wristpad you wear on Torchship, drawn as hardware: a chamfered case in the pad's own shell (yellowed polymer, gunmetal, rugged orange, olive drab, courier black, bare cyberpad glass), an LED storage meter, a light switch when a flashlight is fitted, the port row with plugged, open and epoxied sockets, a serial plate (model, Enc rating, account ID) and Back / Home / Alerts keys.
+- First release. The wristpad you wear on Torchship, drawn as hardware: a chamfered case in the pad's own shell (yellowed polymer, gunmetal, rugged orange, olive drab, courier black, bare cyberpad glass), an LED storage meter, a light switch when a flashlight is fitted, the port row with plugged, open and epoxied sockets, a serial plate and Back / Home / Alerts keys.
 - The LCD: a seven-segment clock that ticks in game time, running programs and signal in the status bar, an ID card (your name, or "Borrowed pad"), the carrier line, the latest notes, and the 3×3 grid of programs with badges and blocked / no-module states. A pull-down shade of notifications; new notes toast on the screen.
 - Screens: Device (model, condition, encryption, ports, storage, compute, modules, carrier, programs with Run / Stop, other pads), BankCorp (balances and statement, read-only), Messages (the list, then reading one). Spacebook and Mesh open their own panels when those extensions are installed; every other program opens on the pad.
 - The caution latch folds the pad to a 72px rail (portrait, programs, badges) with notes in a flyout beside it. The fold and the screen are kept per world.
