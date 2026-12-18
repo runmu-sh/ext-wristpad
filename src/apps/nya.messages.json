@@ -1,1 +1,58 @@
-{}
+{
+  "Wristpad.NyaGet": {
+    "dir": "out",
+    "schema": "schema/nya/get.json"
+  },
+  "Wristpad.NyaName": {
+    "dir": "out",
+    "schema": "schema/nya/name.json"
+  },
+  "Wristpad.NyaTake": {
+    "dir": "out",
+    "schema": "schema/nya/bounty-act.json"
+  },
+  "Wristpad.NyaDrop": {
+    "dir": "out",
+    "schema": "schema/nya/bounty-act.json"
+  },
+  "Wristpad.NyaUpload": {
+    "dir": "out",
+    "schema": "schema/nya/upload.json"
+  },
+  "Wristpad.NyaWatch": {
+    "dir": "out",
+    "schema": "schema/nya/viddy-act.json"
+  },
+  "Wristpad.NyaStop": {
+    "dir": "out",
+    "schema": "schema/nya/viddy-act.json"
+  },
+  "Wristpad.NyaRate": {
+    "dir": "out",
+    "schema": "schema/nya/rate.json"
+  },
+  "Wristpad.NyaComment": {
+    "dir": "out",
+    "schema": "schema/nya/comment.json"
+  },
+  "Wristpad.NyaChannel": {
+    "dir": "in",
+    "schema": "schema/nya/channel.json"
+  },
+  "Wristpad.NyaBoard": {
+    "dir": "in",
+    "schema": "schema/nya/board.json"
+  },
+  "Wristpad.NyaFeed": {
+    "dir": "in",
+    "schema": "schema/nya/feed.json"
+  },
+  "Wristpad.NyaViddy": {
+    "dir": "in",
+    "schema": "schema/nya/viddy.json"
+  },
+  "Wristpad.NyaClips": {
+    "dir": "in",
+    "schema": "schema/nya/clips.json"
+  }
+}

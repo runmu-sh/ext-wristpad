@@ -1,0 +1,50 @@
+{
+  "$comment": "Wristpad.NyaFeed (in): one page of =nya feed [new], newest first. fresh: only what you could still watch fresh. seen: you have watched most of it. stats as the feed words them. Titles and handles are players'.",
+  "type": "object",
+  "required": [
+    "page",
+    "pages",
+    "rows"
+  ],
+  "properties": {
+    "fresh": {
+      "type": "boolean"
+    },
+    "page": {
+      "type": "integer"
+    },
+    "pages": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "seen": {
+            "type": "boolean"
+          },
+          "stats": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

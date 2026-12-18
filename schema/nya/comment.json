@@ -1,0 +1,16 @@
+{
+  "$comment": "Wristpad.NyaComment (out): =nya comment <id> <text> typed on the pad. text: up to 200 characters.",
+  "type": "object",
+  "required": [
+    "id",
+    "text"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

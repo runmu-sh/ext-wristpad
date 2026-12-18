@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.NyaWatch {id} / Wristpad.NyaStop {id?} (out): =nya watch <id> (plays on the wristpad's screen; the main window shows it) / =nya stop. id: the viddy's feed number; for Stop, the viddy screen to send fresh after.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "id": {
+      "type": "integer"
+    }
+  }
+}

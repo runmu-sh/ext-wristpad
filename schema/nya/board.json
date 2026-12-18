@@ -1,0 +1,73 @@
+{
+  "$comment": "Wristpad.NyaBoard (in): the sponsor board as =nya board shows it. rows: the offers, n as =nya take counts them; held: the ones you hold, n as =nya drop counts them; holds: how many you may hold at once. cached: no carrier, so this is the copy of the last sync.",
+  "type": "object",
+  "required": [
+    "rows",
+    "held",
+    "holds"
+  ],
+  "properties": {
+    "cached": {
+      "type": "boolean"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "ask",
+          "pay"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "sponsor": {
+            "type": "string"
+          },
+          "ask": {
+            "type": "string"
+          },
+          "pay": {
+            "type": "string"
+          },
+          "left": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "held": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "ask",
+          "pay"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "sponsor": {
+            "type": "string"
+          },
+          "ask": {
+            "type": "string"
+          },
+          "pay": {
+            "type": "string"
+          },
+          "left": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "holds": {
+      "type": "integer"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$comment": "Wristpad.NyaViddy (in): one viddy as =nya watch, =nya vote and =nya comments show it. length: its running time; down: taken down; mine: you posted it; named: you have a streamer name; watched: you have watched most of it (rating and commenting need it); rated: your score, 0 none; comments_left: how many more you may post on it; playing: it is on your pad's screen now; comments: newest 15, oldest first.",
+  "type": "object",
+  "required": [
+    "id",
+    "title"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string"
+    },
+    "handle": {
+      "type": "string"
+    },
+    "stats": {
+      "type": "string"
+    },
+    "edited": {
+      "type": "boolean"
+    },
+    "length": {
+      "type": "string"
+    },
+    "down": {
+      "type": "boolean"
+    },
+    "mine": {
+      "type": "boolean"
+    },
+    "named": {
+      "type": "boolean"
+    },
+    "watched": {
+      "type": "boolean"
+    },
+    "rated": {
+      "type": "integer"
+    },
+    "comments_left": {
+      "type": "integer"
+    },
+    "playing": {
+      "type": "boolean"
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

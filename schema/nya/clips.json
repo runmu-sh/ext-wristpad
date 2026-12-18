@@ -1,0 +1,41 @@
+{
+  "$comment": "Wristpad.NyaClips (in): the recordings =nya upload can reach from this pad (its own drives, then a camcorder or tape you carry). path as typed; on: the device; why: the refusal an upload would meet, '' when it would go. named: you have a streamer name; online: the pad has a carrier (else an upload waits in the outbox).",
+  "type": "object",
+  "required": [
+    "clips"
+  ],
+  "properties": {
+    "named": {
+      "type": "boolean"
+    },
+    "online": {
+      "type": "boolean"
+    },
+    "clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "on": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "length": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
