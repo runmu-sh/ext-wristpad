@@ -1,0 +1,20 @@
+{
+  "$comment": "Wristpad.TexSet / Wristpad.TexIns (out): types =tex set <n> <text> (replace line n) or =tex ins <n> <text> (a line before line n). TexEd's limits apply (240 characters a line, 400 lines, storage). Result {action: \"texset\"|\"texins\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "n",
+    "text"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

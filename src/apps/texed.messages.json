@@ -1,1 +1,42 @@
-{}
+{
+  "Wristpad.TexGet": {
+    "dir": "out",
+    "schema": "schema/tex/get.json"
+  },
+  "Wristpad.TexOpen": {
+    "dir": "out",
+    "schema": "schema/tex/open.json"
+  },
+  "Wristpad.TexNew": {
+    "dir": "out",
+    "schema": "schema/tex/open.json"
+  },
+  "Wristpad.TexClose": {
+    "dir": "out",
+    "schema": "schema/tex/open.json"
+  },
+  "Wristpad.TexSet": {
+    "dir": "out",
+    "schema": "schema/tex/line.json"
+  },
+  "Wristpad.TexIns": {
+    "dir": "out",
+    "schema": "schema/tex/line.json"
+  },
+  "Wristpad.TexAdd": {
+    "dir": "out",
+    "schema": "schema/tex/add.json"
+  },
+  "Wristpad.TexDel": {
+    "dir": "out",
+    "schema": "schema/tex/del.json"
+  },
+  "Wristpad.TexFiles": {
+    "dir": "in",
+    "schema": "schema/tex/files.json"
+  },
+  "Wristpad.TexFile": {
+    "dir": "in",
+    "schema": "schema/tex/file.json"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.VidOpen (out): types =vid open <path> on the pad. Result {action: \"vidopen\"}, then fresh VidState/VidClip.",
+  "type": "object",
+  "required": [
+    "path"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    }
+  }
+}

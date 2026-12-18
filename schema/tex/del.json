@@ -1,0 +1,19 @@
+{
+  "$comment": "Wristpad.TexDel (out): types =tex del <a>[-<b>]. Result {action: \"texdel\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "a"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "a": {
+      "type": "integer"
+    },
+    "b": {
+      "type": "integer"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$comment": "Wristpad.VidSet (out): the retype, typed as =vid set <n> <text>; {1}, {2} keep the names. The game's own size check and forgery roll apply. Result {action: \"vidset\"}, then VidState, VidClip and VidFrame n.",
+  "type": "object",
+  "required": [
+    "path",
+    "n",
+    "text"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

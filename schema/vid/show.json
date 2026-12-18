@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.VidShow (out): frame n (counted as seen) of the open recording, as =vid show prints it; answered with Wristpad.VidFrame. Refusal: Result {action: \"vidshow\"}.",
+  "type": "object",
+  "required": [
+    "n"
+  ],
+  "properties": {
+    "n": {
+      "type": "integer"
+    }
+  }
+}

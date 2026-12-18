@@ -1,0 +1,22 @@
+{
+  "$comment": "Wristpad.VidSplice (out): types =vid splice <file> [at <n>] [as <file>]. Result {action: \"vidsplice\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "file"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "file": {
+      "type": "string"
+    },
+    "at": {
+      "type": "integer"
+    },
+    "as": {
+      "type": "string"
+    }
+  }
+}

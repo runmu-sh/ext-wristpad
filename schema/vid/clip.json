@@ -1,0 +1,73 @@
+{
+  "$comment": "Wristpad.VidClip (in): one page of the open recording's frames as =vid list shows them (scrubbing: each edit you did not know of gets its one chance to be spotted). edited: 0 none, 1 an edit you know of, 2 one you just spotted (a seam in the timecode).",
+  "type": "object",
+  "required": [
+    "path",
+    "frames",
+    "from",
+    "to",
+    "rows"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "frames": {
+      "type": "integer"
+    },
+    "length": {
+      "type": "string"
+    },
+    "size": {
+      "type": "integer"
+    },
+    "known": {
+      "type": "integer"
+    },
+    "from": {
+      "type": "integer"
+    },
+    "to": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n",
+          "tc",
+          "kind",
+          "text",
+          "edited"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "tc": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "line",
+              "scene"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "$comment": "Wristpad.TexFiles (in). Running: title and tag as =tex prints them, open (the file TexEd has open: path, lines, size u; or 0) and drives (every drive the pad sees, as =ls names them; free -1 when unbounded; locked: encrypted, no files listed; files: text files only, three folders deep). Stopped: running false, why, run_why (what =run would answer now, or empty), need/used/total cu and the running programs.",
+  "type": "object",
+  "required": [
+    "running"
+  ],
+  "properties": {
+    "running": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string"
+    },
+    "tag": {
+      "type": "string"
+    },
+    "open": {
+      "type": [
+        "integer",
+        "object"
+      ],
+      "required": [
+        "path",
+        "lines",
+        "size"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "integer"
+        },
+        "size": {
+          "type": "integer"
+        }
+      }
+    },
+    "drives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "root",
+          "free",
+          "locked",
+          "files"
+        ],
+        "properties": {
+          "root": {
+            "type": "string"
+          },
+          "free": {
+            "type": "integer"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "name",
+                "lines",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "integer"
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "open": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "why": {
+      "type": "string"
+    },
+    "run_why": {
+      "type": "string"
+    },
+    "need": {
+      "type": "integer"
+    },
+    "used": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "programs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "cu"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cu": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
