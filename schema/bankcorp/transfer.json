@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.BankTransfer (out, after the confirm step): types =transfer <amount> from <from> to <to> on the pad, with the command's gates, delay and emote. Answered by Wristpad.Result {action: 'banktransfer'} once the typing has run, then a fresh Wristpad.Bank and Status.",
+  "type": "object",
+  "required": ["amount", "from", "to"],
+  "properties": {
+    "amount": { "type": "string" },
+    "from": { "type": "string" },
+    "to": { "type": "string" }
+  }
+}

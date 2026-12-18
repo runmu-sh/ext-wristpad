@@ -1,0 +1,31 @@
+{
+  "$comment": "Wristpad.BankAdvances (in, the answer to Wristpad.BankLoanGet and after a payment): open advances as =loan lists them, oldest first, and the primary account they are paid from (0 when there is none). next is '' in arrears.",
+  "type": "object",
+  "required": ["advances"],
+  "properties": {
+    "advances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref"],
+        "properties": {
+          "ref": { "type": "string" },
+          "house": { "type": "string" },
+          "ticker": { "type": "string" },
+          "balance": { "type": "string" },
+          "daily": { "type": "string" },
+          "next": { "type": "string" },
+          "arrears": { "type": "boolean" }
+        }
+      }
+    },
+    "primary": {
+      "type": ["object", "integer"],
+      "properties": {
+        "number": { "type": "string" },
+        "label": { "type": "string" },
+        "balance": { "type": "string" }
+      }
+    }
+  }
+}

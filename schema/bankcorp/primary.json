@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.BankPrimary (out): types =primary <account> on the pad. Answered by Wristpad.Result {action: 'bankprimary'}, then a fresh Wristpad.Bank.",
+  "type": "object",
+  "required": ["account"],
+  "properties": {
+    "account": { "type": "string" }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "$comment": "Wristpad.BankLoanPay (out, after the confirm step): types =loan pay <amount|all> <house> on the pad. amount: cats as digits, or 'all'; house: the advance's ticker. Answered by Wristpad.Result {action: 'bankloanpay'}, then Wristpad.BankAdvances, Wristpad.Bank and Status.",
+  "type": "object",
+  "required": ["amount"],
+  "properties": {
+    "amount": { "type": "string" },
+    "house": { "type": "string" }
+  }
+}

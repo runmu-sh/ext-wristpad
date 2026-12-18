@@ -1,1 +1,13 @@
-{}
+{
+  "Wristpad.BankGet": { "dir": "out", "schema": "schema/bankcorp/empty.json" },
+  "Wristpad.BankAccess": { "dir": "in", "schema": "schema/bankcorp/access.json" },
+  "Wristpad.BankPage": { "dir": "out", "schema": "schema/bankcorp/page.json" },
+  "Wristpad.BankStatement": { "dir": "in", "schema": "schema/bankcorp/statement.json" },
+  "Wristpad.BankCheck": { "dir": "out", "schema": "schema/bankcorp/check.json" },
+  "Wristpad.BankConfirm": { "dir": "in", "schema": "schema/bankcorp/confirm.json" },
+  "Wristpad.BankTransfer": { "dir": "out", "schema": "schema/bankcorp/transfer.json" },
+  "Wristpad.BankPrimary": { "dir": "out", "schema": "schema/bankcorp/primary.json" },
+  "Wristpad.BankLoanGet": { "dir": "out", "schema": "schema/bankcorp/empty.json" },
+  "Wristpad.BankAdvances": { "dir": "in", "schema": "schema/bankcorp/advances.json" },
+  "Wristpad.BankLoanPay": { "dir": "out", "schema": "schema/bankcorp/loanpay.json" }
+}

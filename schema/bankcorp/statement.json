@@ -1,0 +1,29 @@
+{
+  "$comment": "Wristpad.BankStatement (in, the answer to Wristpad.BankPage): up to 10 rows from offset, newest first, within the newest 40 that =statement shows. more: another page exists; shown: how many of those 40 exist; earlier: older entries =statement does not show.",
+  "type": "object",
+  "required": ["number", "rows"],
+  "properties": {
+    "number": { "type": "string" },
+    "label": { "type": "string" },
+    "balance": { "type": "string" },
+    "access": { "type": "string" },
+    "primary": { "type": "boolean" },
+    "offset": { "type": "integer" },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": { "type": "string" },
+          "time": { "type": "string" },
+          "text": { "type": "string" },
+          "amount": { "type": "string" },
+          "balance": { "type": "string" }
+        }
+      }
+    },
+    "more": { "type": "boolean" },
+    "shown": { "type": "integer" },
+    "earlier": { "type": "integer" }
+  }
+}
