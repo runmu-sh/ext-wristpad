@@ -293,7 +293,7 @@ var LAYOUT = `
 .wp .blackword{font-size:12px;letter-spacing:.14em;color:var(--wp-lcd-hi)}
 
 /* home */
-.wp .home{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0}
+.wp .home{flex:1;display:flex;flex-direction:column;gap:10px;padding:12px;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--wp-faint) transparent}
 .wp .idc{display:flex;gap:12px;align-items:stretch;flex:none}
 .wp .portrait{position:relative;width:104px;height:120px;flex:none;overflow:hidden;border:1px solid var(--wp-dim);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .portrait .sil{position:absolute;inset:0;width:100%;height:100%;display:block;fill:var(--wp-faint);opacity:.75}
@@ -319,7 +319,7 @@ var LAYOUT = `
 .wp .feed .tt b{font-weight:400;color:var(--wp-lcd-hi);margin-right:.6ch}
 .wp .feed .ago,.wp .ago{font-size:12px;color:var(--wp-faint);white-space:nowrap}
 .wp .feed .none{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--wp-faint);border-bottom:1px dashed var(--wp-faint)}
-.wp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:1fr;flex:1;min-height:200px;max-height:400px}
+.wp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:minmax(78px,1fr);flex:1 0 auto;max-height:400px}
 .wp .app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--wp-faint)}
 .wp .app .glyph{height:34px;display:grid;place-items:center}
 .wp .app .glyph .ic{width:30px;height:30px}
@@ -669,6 +669,11 @@ function noteBody(n) {
   if (!m) return n.text;
   const label = (NOTE_KIND[n.kind] ?? "").toLowerCase();
   return m[1].toLowerCase() === n.kind || m[1].toLowerCase() === label ? n.text.slice(m[0].length) : n.text;
+}
+function sameEvent(n, l) {
+  if (n.app !== l.app || Math.abs(n.when - l.when) > 5) return false;
+  const body = noteBody(n), t = l.text.replace(/\.{3}$|…$/, "");
+  return !!t && (body.endsWith(l.text) || body.includes(t));
 }
 function resultOf(data) {
   if (!isObj(data) || typeof data.ok !== "boolean") return null;
@@ -1284,15 +1289,17 @@ var index_default = defineExtension({
         const n = cn && typeof cn === "object" ? cn.name : void 0;
         return typeof n === "string" && n.trim() || st.account.handle || st.account.id || COPY.title;
       };
-      const feedRows = (st) => {
-        const live = noteList().map((n) => ({ app: n.app, from: "", text: n.text, when: n.when, read: false }));
-        return [...live, ...st.latest].slice(0, 3);
-      };
+      const ownNotes = (st, list2 = noteList()) => list2.filter((n) => !st.latest.some((l) => sameEvent(n, l)));
+      const feedList = (st) => [
+        ...ownNotes(st).map((n) => ({ app: n.app, kind: n.kind, from: "", text: noteBody(n), when: n.when })),
+        ...st.latest.map((l) => ({ app: l.app, kind: l.kind, from: l.from, text: l.text, when: l.when }))
+      ].sort((a, b) => b.when - a.when);
+      const feedRows = (st) => feedList(st).slice(0, 3);
       const tileState = (a) => COPY.stateWord[a.state] ?? "";
       const renderHome = (st) => {
         const t = clockSecs();
         const rows = feedRows(st);
-        const fresh = st.latest.filter((r) => !r.read).length + (sid ? unseen.get(sid) ?? 0 : 0);
+        const fresh = st.latest.filter((r) => !r.read).length + Math.min(sid ? unseen.get(sid) ?? 0 : 0, ownNotes(st).length);
         const tiles = tilesOf(st.apps);
         return [
           statusBar(st),
@@ -1470,7 +1477,7 @@ var index_default = defineExtension({
       const renderShade = (st) => {
         const t = clockSecs();
         const live = noteList();
-        const list2 = [...live.map((n) => ({ ...n, from: "" })), ...st.latest.map((l) => ({ app: l.app, kind: l.kind, text: l.text, when: l.when, from: l.from }))];
+        const list2 = feedList(st);
         return [statusBar(st), h(
           "div",
           { class: "shade", "data-testid": "wp-shade" },
@@ -1493,7 +1500,7 @@ var index_default = defineExtension({
             "li",
             { class: "note", "data-testid": "wp-note" },
             icon(glyphOf(n.app)),
-            h("span", { class: "nb" }, h("span", { class: "tk" }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "nt" }, n.from ? n.text : noteBody(n)))
+            h("span", { class: "nb" }, h("span", { class: "tk" }, n.from || (NOTE_KIND[n.kind] ?? COPY.noteKind), h("span", { class: "ago" }, agoOf(n.when))), h("span", { class: "nt" }, n.text))
           ))) : h("p", { class: "fine" }, COPY.noNotes),
           h("button", keyed("closeshade", { class: "handle", type: "button", "aria-label": COPY.closeShade, title: COPY.closeShade, onclick: back }), h("i", {}))
         )];
@@ -1831,6 +1838,7 @@ export {
   portRow,
   resultOf,
   retryDelay,
+  sameEvent,
   shellOf,
   statusOf,
   storageSegments,
