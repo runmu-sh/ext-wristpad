@@ -7,7 +7,7 @@
 import { BANK, FIXTURES, MAIL, MESSAGE, NOTE } from './fixtures';
 import { APP_DEMOS } from './apps/demos';
 
-export interface DemoSink { app(pkg: string, d: unknown): void; status(d: unknown): void; note(d: unknown): void; result(d: unknown): void; bank(d: unknown): void; mail(d: unknown): void; message(d: unknown): void }
+export interface DemoSink { photo(d: unknown): void; app(pkg: string, d: unknown): void; status(d: unknown): void; note(d: unknown): void; result(d: unknown): void; bank(d: unknown): void; mail(d: unknown): void; message(d: unknown): void }
 
 /** The `?wpdemo` choice, kept for the tab: μClient drops the query after boot and a dev rebuild re-activates us. */
 const param = () => {
@@ -36,6 +36,9 @@ export function startDemo(sink: DemoSink) {
   const reply = (pkg: string, data: unknown, ms = 150) => later(ms, () => {
     if (pkg === 'Wristpad.Result') sink.result(data); else if (pkg === 'Wristpad.Status') sink.status(data); else sink.app(pkg, data);
   });
+  /** Photos the demo game holds, by token (yours is set with Wristpad.PhotoSet; nobody else has one). */
+  const pics = new Map<string, string>();
+  const token = (u: string) => { let x = 5381; for (let i = 0; i < u.length; i++) x = (x * 33 + u.charCodeAt(i)) >>> 0; return x.toString(36).padStart(7, '0').slice(0, 12); };
   later(30, () => sink.status(structuredClone(st)));
   later(3500, () => sink.note({ ...NOTE, when: Math.floor(Date.now() / 1000) }));
   return {
@@ -63,6 +66,21 @@ export function startDemo(sink: DemoSink) {
           if (!st.bank) later(150, () => sink.result({ action: 'bank', ok: false, text: 'BankCorp needs a carrier.' }));
           else later(150, () => sink.bank(structuredClone(BANK)));
           break;
+        case 'Wristpad.PhotoSet': {
+          const u = typeof data?.data === 'string' ? data.data : '';
+          if (!/^data:image\/(jpeg|png|webp);base64,/.test(u)) { later(200, () => sink.result({ action: 'photoset', ok: false, text: "That file isn't a picture your pad can read." })); break; }
+          if (u.length > 24000) { later(200, () => sink.result({ action: 'photoset', ok: false, text: 'That picture is too large.' })); break; }
+          const t = token(u);
+          pics.set(t, u);
+          if (st.account) st.account.photo = t;
+          later(400, () => { sink.result({ action: 'photoset', ok: true, text: '', photo: t }); sink.status(structuredClone(st)); });
+          break;
+        }
+        case 'Wristpad.PhotoGet': {
+          const t = typeof data?.key === 'string' && data.key ? '' : st.account?.photo ?? '';
+          later(120, () => sink.photo({ key: data?.key ?? '', token: t, data: (t && pics.get(t)) || '' }));
+          break;
+        }
         case 'Wristpad.Mail': later(150, () => sink.mail(structuredClone(mail))); break;
         case 'Wristpad.Read': {
           const n = Number(data?.n) || 1;

@@ -40,7 +40,7 @@ const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
  * the manifest here (the core messages stay as written in package.json); two apps declaring one name is an error.
  */
 export const CORE_MESSAGES = ['Wristpad.Status', 'Wristpad.Note', 'Wristpad.Result', 'Wristpad.Bank', 'Wristpad.Mail', 'Wristpad.Message',
-  'Wristpad.Get', 'Wristpad.Light', 'Wristpad.Run', 'Wristpad.Stop', 'Wristpad.Open', 'Wristpad.Read'];
+  'Wristpad.Get', 'Wristpad.Light', 'Wristpad.Run', 'Wristpad.Stop', 'Wristpad.Open', 'Wristpad.Read', 'Wristpad.PhotoSet', 'Wristpad.PhotoGet', 'Wristpad.Photo'];
 export function appMessages() {
   const dir = join(ROOT, 'src', 'apps'), out = {}, from = {};
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.messages.json')).sort()) {

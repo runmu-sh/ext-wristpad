@@ -86,6 +86,9 @@
         },
         "mine": {
           "type": "boolean"
+        },
+        "photo": {
+          "type": "string"
         }
       }
     },

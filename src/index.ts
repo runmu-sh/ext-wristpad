@@ -22,6 +22,7 @@ import { SETTINGS, type Backlight, type WristpadApi, type WristpadApp, type Wris
 import { startDemo, demoWanted } from './demo';
 import { liveModules, moduleFor } from './apps';
 import type { AppCtx, AppKit, AppModule, AppView } from './apps/types';
+import { PHOTO, PHOTO_TYPES, PhotoCache, clampCrop, coverSize, isPhotoType, loadImage, renderCrop, zoomAt, type Crop } from './photo';
 
 export * from './model';
 
@@ -40,10 +41,12 @@ const NOTES_MAX = 30;
 const TOAST_MS = 4200;
 /** How long an Open waits for the game's Result before it says "opened" anyway. */
 const OPEN_WAIT_MS = 1500;
+/** How long a new photo waits for the game's answer before the screen says to look at the main window. */
+const PHOTO_WAIT_MS = 8000;
 /** Programs the companion draws itself; the rest run on the pad (`Wristpad.Open`). */
 const PANEL_APPS: Record<string, string> = { spacebook: 'spacebook', board: 'mesh', mesh: 'mesh' };
 
-type Answer = { app(pkg: string, data: unknown): void; status(prev: WristpadStatus | null): void; note(n: WristpadNote): void; result(r: WristpadResult): void; bank(d: unknown): void; mail(): void; message(d: unknown): void; redraw(): void };
+type Answer = { photo(): void; app(pkg: string, data: unknown): void; status(prev: WristpadStatus | null): void; note(n: WristpadNote): void; result(r: WristpadResult): void; bank(d: unknown): void; mail(): void; message(d: unknown): void; redraw(): void };
 
 /** `el.replaceChildren` without the nulls of conditional parts. */
 const put = (el: Element, ...kids: Array<Node | string | null | undefined | false>) => el.replaceChildren(...(kids.filter(Boolean) as Array<Node | string>));
@@ -82,6 +85,9 @@ export default defineExtension({
     const unseen = new Map<string, number>();
     const mails = new Map<string, WristpadMail>();
     const answers = new Map<string, Set<Answer>>();
+    /** Spacebook photos by token, shared by every panel and the Spacebook app (src/photo.ts). */
+    const photos = new PhotoCache((sid, key) => { void send(sid, 'Wristpad.PhotoGet', key ? { key } : {}); });
+    ctx.subscriptions.push(() => photos.stop());
     const answersOf = (sid: string) => [...(answers.get(sid) ?? [])];
     const sessionOf = (sid: string) => mu.sessions.list().find((s) => s.id === sid);
     let demo: ReturnType<typeof startDemo> | null = null;
@@ -267,6 +273,8 @@ export default defineExtension({
           store: { get: <T,>(k: string, d: T) => store.get<T>(`app.${key}.${k}`, d), set: (k, v) => store.set(`app.${key}.${k}`, v) },
           notes: () => noteList().filter((n) => m.keys.includes(n.app)).map((n) => ({ kind: n.kind, text: noteBody(n), when: n.when })),
           steady: steadyNow,
+          photo: (key, token) => photos.get(sid, key, token),
+          pickPhoto: () => void pickPhoto(),
           openPanel: async (id) => { try { await ctx.api(id); mu.panels.open(id, undefined, { focus: true, ...(sid && !demo ? { sid } : {}) }); return true; } catch { return false; } },
         };
         ctxs.set(m, c);
@@ -408,7 +416,13 @@ export default defineExtension({
       const stateScreen = (big: string, why: string, testid: string, extra: HTMLElement | null = null, dots = false) =>
         [statusBar(pad()), h('div', { class: 'state', role: 'status', 'data-testid': testid }, h('span', { class: `big${dots ? ' dots' : ''}` }, big), why ? h('span', { class: 'why' }, why) : null, extra)];
 
-      const portrait = (cls = 'portrait') => h('div', { class: cls, role: 'img', 'aria-label': COPY.portrait }, silhouette());
+      /** Your own Spacebook photo (its picture, once fetched), or null. */
+      const myPhoto = (st: WristpadStatus | null = pad()) => (st?.account.mine && st.account.photo ? photos.get(sid, '', st.account.photo) : null);
+      const photoFace = (st: WristpadStatus | null) => { const u = myPhoto(st); return u ? h('img', { class: 'ph', src: u, alt: '', draggable: 'false' }) : silhouette(); };
+      /** The ID card's portrait: on your own pad a button that picks a new photo, otherwise a picture. */
+      const portrait = (st: WristpadStatus) => (st.account.mine
+        ? h('button', keyed('portrait', { class: 'portrait', type: 'button', 'data-testid': 'wp-portrait', 'aria-label': COPY.changePhoto, title: COPY.changePhoto, onclick: () => void pickPhoto() }), photoFace(st), h('span', { class: 'edit', 'aria-hidden': 'true' }, icon('camera')))
+        : h('div', { class: 'portrait', role: 'img', 'aria-label': COPY.portrait }, silhouette()));
       const nameOf = (st: WristpadStatus) => {
         if (!st.account.mine) return COPY.borrowed;
         const cn = (() => { try { return mu.gmcp.state('Char.Name', sid ?? undefined) as unknown; } catch { return undefined; } })();
@@ -430,7 +444,7 @@ export default defineExtension({
         return [
           statusBar(st),
           h('div', { class: 'home', 'data-testid': 'wp-home' },
-            h('div', { class: 'idc' }, portrait(),
+            h('div', { class: 'idc' }, portrait(st),
               h('div', { class: 'idr' },
                 h('div', {}, h('span', { class: 'nm', 'data-testid': 'wp-name' }, nameOf(st)),
                   st.account.handle && st.account.handle !== nameOf(st) ? h('span', { class: 'al' }, h('b', {}, COPY.handle), ` ${st.account.handle}`) : st.account.id && st.account.mine ? h('span', { class: 'al' }, h('b', {}, COPY.idLabel), ` ${st.account.id}`) : null),
@@ -554,6 +568,90 @@ export default defineExtension({
           h('button', keyed('closeshade', { class: 'handle', type: 'button', 'aria-label': COPY.closeShade, title: COPY.closeShade, onclick: back }), h('i', {})))];
       };
 
+      // ─── your Spacebook photo: pick a picture, frame it, send it (src/photo.ts) ───
+      const pickPhoto = async () => {
+        if (!sid) return;
+        let files: File[] = [];
+        try { files = await mu.files.open({ accept: [...PHOTO_TYPES] }); } catch { return; }
+        const f = files[0];
+        if (!f) return;
+        if (folded) setFold(false);
+        const bad = (error: string) => { if (top()?.kind !== 'photo') push({ kind: 'photo', img: null, crop: { z: 1, x: 0, y: 0 }, busy: false, error, sent: '' }); };
+        if (!isPhotoType(f.type)) { bad(COPY.photoNotPicture); return; }
+        if (f.size > PHOTO.maxFileBytes) { bad(COPY.photoTooLarge); return; }
+        const img = await loadImage(f);
+        if (!img) { bad(COPY.photoNotPicture); return; }
+        const v = top();
+        if (v?.kind === 'photo') views.pop();
+        push({ kind: 'photo', img, crop: { z: 1, x: 0, y: 0 }, busy: false, error: '', sent: '' });
+      };
+      let photoWait: ReturnType<typeof setTimeout> | null = null;
+      const usePhoto = (v: Extract<WristpadView, { kind: 'photo' }>) => {
+        if (!sid || v.busy || !v.img) return;
+        const data = renderCrop(v.img, v.crop, root.ownerDocument);
+        if (!data) { v.error = COPY.photoTooLarge; draw(); return; }
+        v.busy = true; v.error = ''; v.sent = data;
+        draw();
+        void send(sid, 'Wristpad.PhotoSet', { data });
+        if (photoWait) clearTimeout(photoWait);
+        photoWait = setTimeout(() => { photoWait = null; if (top() === v && v.busy) { v.busy = false; v.error = COPY.photoNoAnswer; draw(); } }, PHOTO_WAIT_MS);
+      };
+      const renderPhoto = (st: WristpadStatus, v: Extract<WristpadView, { kind: 'photo' }>) => {
+        const head = appHead(COPY.photoTitle, 'camera');
+        if (!v.img) return [statusBar(st), head, h('div', { class: 'body' }, h('div', { class: 'state', role: 'status', 'data-testid': 'wp-photo-error' }, h('span', { class: 'why' }, v.error)),
+          h('div', { class: 'btns photo-btns' }, h('button', keyed('ph-cancel', { class: 'pill ghost', type: 'button', 'data-testid': 'wp-photo-cancel', onclick: back }), COPY.cancel)))];
+        const W = v.img.naturalWidth, H = v.img.naturalHeight;
+        const pic = h('img', { class: 'src', src: v.img.src, alt: '', draggable: 'false' });
+        const place = () => {
+          v.crop = clampCrop(v.crop, W, H);
+          const sz = coverSize(W, H, PHOTO.frameW, PHOTO.frameH, v.crop.z);
+          pic.style.width = `${sz.w}px`; pic.style.height = `${sz.h}px`;
+          pic.style.left = `${(PHOTO.frameW - sz.w) / 2 + v.crop.x}px`; pic.style.top = `${(PHOTO.frameH - sz.h) / 2 + v.crop.y}px`;
+        };
+        place();
+        const pts = new Map<number, { x: number; y: number }>();
+        let pinch: { d: number; z: number } | null = null;
+        const frame = h('div', {
+          class: 'photo-frame', 'data-testid': 'wp-photo-frame', tabindex: '0', role: 'img', 'aria-label': COPY.photoHint, 'data-k': 'ph-frame',
+          onpointerdown: (e: PointerEvent) => { if (v.busy) return; (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1, z: v.crop.z }; } e.preventDefault(); },
+          onpointermove: (e: PointerEvent) => {
+            const was = pts.get(e.pointerId);
+            if (!was || v.busy) return;
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pts.size >= 2 && pinch) { const [a, b] = [...pts.values()]; const d = Math.hypot(a!.x - b!.x, a!.y - b!.y); v.crop = zoomAt(v.crop, pinch.z * d / pinch.d, 0, 0, W, H); }
+            else v.crop = { ...v.crop, x: v.crop.x + e.clientX - was.x, y: v.crop.y + e.clientY - was.y };
+            place();
+          },
+          onpointerup: (e: PointerEvent) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; },
+          onpointercancel: (e: PointerEvent) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; },
+          onwheel: (e: WheelEvent) => {
+            if (v.busy) return;
+            e.preventDefault();
+            const r = frame.getBoundingClientRect();
+            const k = r.width ? PHOTO.frameW / r.width : 1;
+            v.crop = zoomAt(v.crop, v.crop.z * Math.exp(-e.deltaY * 0.0015), (e.clientX - r.left) * k - PHOTO.frameW / 2, (e.clientY - r.top) * k - PHOTO.frameH / 2, W, H);
+            place();
+          },
+          onkeydown: (e: KeyboardEvent) => {
+            const step = e.shiftKey ? 24 : 6;
+            const moves: Record<string, () => Crop> = {
+              ArrowLeft: () => ({ ...v.crop, x: v.crop.x - step }), ArrowRight: () => ({ ...v.crop, x: v.crop.x + step }),
+              ArrowUp: () => ({ ...v.crop, y: v.crop.y - step }), ArrowDown: () => ({ ...v.crop, y: v.crop.y + step }),
+              '+': () => zoomAt(v.crop, v.crop.z * 1.15, 0, 0, W, H), '=': () => zoomAt(v.crop, v.crop.z * 1.15, 0, 0, W, H), '-': () => zoomAt(v.crop, v.crop.z / 1.15, 0, 0, W, H),
+            };
+            const m = moves[e.key];
+            if (m && !v.busy) { e.preventDefault(); v.crop = m(); place(); }
+          },
+        }, pic, h('i', { class: 'guide', 'aria-hidden': 'true' }));
+        return [statusBar(st), head, h('div', { class: 'body photo', 'data-testid': 'wp-photo' },
+          h('p', { class: 'fine' }, COPY.photoHint),
+          frame,
+          v.error ? h('p', { class: 'fine err', role: 'status', 'data-testid': 'wp-photo-msg' }, v.error) : null,
+          h('div', { class: 'btns photo-btns' },
+            h('button', keyed('ph-use', { class: 'pill', type: 'button', 'data-testid': 'wp-photo-use', disabled: v.busy ? true : null, 'aria-busy': v.busy ? 'true' : null, onclick: () => usePhoto(v) }), v.busy ? COPY.photoSending : COPY.photoUse),
+            h('button', keyed('ph-cancel', { class: 'pill ghost', type: 'button', 'data-testid': 'wp-photo-cancel', disabled: v.busy ? true : null, onclick: back }), COPY.cancel)))];
+      };
+
       const kit: AppKit = {
         h, icon, statusBar: () => statusBar(pad()), head: appHead, sec, kv, meter,
         state: (big, why = '', testid = 'wp-app-state', dots = false) => h('div', { class: 'state', role: 'status', 'data-testid': testid }, h('span', { class: `big${dots ? ' dots' : ''}` }, big), why ? h('span', { class: 'why' }, why) : null),
@@ -574,7 +672,7 @@ export default defineExtension({
         put(strip, 
           h('button', keyed('mclock', { class: 'mclock', type: 'button', 'aria-label': COPY.railClock, title: COPY.railClock, onclick: () => (flyoutOpen ? closeFlyout() : showFlyout(noteList(), false)) }),
             h('span', { 'data-clock': 'hm' }, t === null ? '--:--' : hhmm(t)), signal(st.carrier.state)),
-          h('button', keyed('mport', { class: 'mport', type: 'button', 'aria-label': `${nameOf(st)}. ${COPY.fold}`, title: nameOf(st), onclick: () => setFold(false) }), silhouette()),
+          h('button', keyed('mport', { class: 'mport', type: 'button', 'aria-label': `${nameOf(st)}. ${COPY.fold}`, title: nameOf(st), onclick: () => setFold(false) }), photoFace(st)),
           h('i', { class: 'rule', 'aria-hidden': 'true' }),
           ...tilesOf(st.apps).map((a) => {
             const label = [a.title, tileState(a), a.badge ? COPY.badge(a.badge) : '', a.why].filter(Boolean).join('. ');
@@ -606,6 +704,7 @@ export default defineExtension({
                 : v.kind === 'bank' ? renderBank(st, v)
                   : v.kind === 'messages' ? renderMessages(st, v)
                     : v.kind === 'app' ? renderApp(v)
+                      : v.kind === 'photo' ? renderPhoto(st, v)
                       : renderMessage(st, v);
         }
         put(scr, ...out);
@@ -632,6 +731,7 @@ export default defineExtension({
       (clock as unknown as { unref?: () => void }).unref?.();
 
       const answer: Answer = {
+        photo: () => draw(),
         app: (pkg, data) => {
           for (const m of liveModules()) if (m.receive && m.inbound?.some((p) => p.toLowerCase() === pkg.toLowerCase())) { try { m.receive(ctxOf(m), pkg, data); } catch (e) { console.error(`[wristpad] ${pkg}`, e); } }
         },
@@ -645,6 +745,18 @@ export default defineExtension({
           const v = top();
           const waiting = (v?.kind === 'bank' && r.action === 'bank' && !v.data) || (v?.kind === 'messages' && r.action === 'mail') || (v?.kind === 'message' && r.action === 'read' && !v.data);
           if (!r.ok && waiting && v && 'error' in v) { v.error = r.text; draw(); return; }
+          if (r.action === 'photoset') {
+            if (photoWait) { clearTimeout(photoWait); photoWait = null; }
+            const pv = [...views].reverse().find((x): x is Extract<WristpadView, { kind: 'photo' }> => x.kind === 'photo');
+            if (pv) {
+              pv.busy = false;
+              if (r.ok && r.photo && pv.sent) photos.put(r.photo, pv.sent);
+              if (r.ok) { views.splice(views.indexOf(pv), 1); saveScreen(); draw(true); } else { pv.error = r.text; draw(); }
+              return;
+            }
+            if (r.text) lcdToast(COPY.photoTitle, r.text, 'spacebook');
+            return;
+          }
           const owner = liveModules().find((m) => m.actions?.includes(r.action));
           if (owner?.result) { try { if (owner.result(ctxOf(owner), r as WristpadResult & Record<string, unknown>)) return; } catch (e) { console.error('[wristpad] result', e); } }
           const title = r.app ? appTitle(r.app) || r.app : '';
@@ -685,7 +797,7 @@ export default defineExtension({
       restoreNow();
       const set = sid ? (answers.get(sid) ?? answers.set(sid, new Set()).get(sid)!) : null;
       set?.add(answer);
-      return () => { clearInterval(clock); for (const t of pendingOpen.values()) clearTimeout(t); pendingOpen.clear(); if (sizeTimer) clearTimeout(sizeTimer); closeFlyout(); set?.delete(answer); root.removeEventListener('keydown', onKey); root.remove(); };
+      return () => { clearInterval(clock); if (photoWait) clearTimeout(photoWait); for (const t of pendingOpen.values()) clearTimeout(t); pendingOpen.clear(); if (sizeTimer) clearTimeout(sizeTimer); closeFlyout(); set?.delete(answer); root.removeEventListener('keydown', onKey); root.remove(); };
     };
 
     const spec = {
@@ -729,6 +841,10 @@ export default defineExtension({
     const onMail = (sid: string, data: unknown) => { const m = mailOf(data); if (!m) return; mails.set(sid, m); for (const a of answersOf(sid)) a.mail(); };
     const onMessage = (sid: string, data: unknown, replay: boolean) => { if (!replay) for (const a of answersOf(sid)) a.message(data); };
     const onApp = (sid: string, pkg: string, data: unknown) => { for (const a of answersOf(sid)) a.app(pkg, data); };
+    const onPhoto = (_sid: string, data: unknown) => {
+      const d = data && typeof data === 'object' ? (data as Record<string, unknown>) : {};
+      if (photos.put(typeof d.token === 'string' ? d.token : '', typeof d.data === 'string' ? d.data : '')) for (const set of answers.values()) for (const a of set) a.photo();
+    };
 
     ctx.subscriptions.push(mu.sessions.each((s) => {
       const touched = { v: false };
@@ -742,6 +858,7 @@ export default defineExtension({
         mu.gmcp.on('Wristpad.Bank', (d, m) => onBank(s.id, d, !!m.replay), { sid: s.id }),
         mu.gmcp.on('Wristpad.Mail', (d) => onMail(s.id, d), { sid: s.id }),
         mu.gmcp.on('Wristpad.Message', (d, m) => onMessage(s.id, d, !!m.replay), { sid: s.id }),
+        mu.gmcp.on('Wristpad.Photo', (d) => onPhoto(s.id, d), { sid: s.id }),
         ...[...new Set(liveModules().flatMap((m) => m.inbound ?? []))].map((pkg) => mu.gmcp.on(pkg, (d, m) => { if (!m.replay) onApp(s.id, pkg, d); }, { sid: s.id })),
       ];
       askLater(s.id);
@@ -752,7 +869,7 @@ export default defineExtension({
     // Dev only (`?wpdemo`, never in the published build): synthetic fixtures through the same handlers.
     if (demoWanted()) {
       const touched = { v: false };
-      demo = startDemo({ app: (pkg, d) => onApp('wpdemo', pkg, d), status: (d) => onStatus('wpdemo', d, false, touched), note: (d) => onNote('wpdemo', d, false), result: (d) => onResult('wpdemo', d, false), bank: (d) => onBank('wpdemo', d, false), mail: (d) => onMail('wpdemo', d), message: (d) => onMessage('wpdemo', d, false) });
+      demo = startDemo({ photo: (d) => onPhoto('wpdemo', d), app: (pkg, d) => onApp('wpdemo', pkg, d), status: (d) => onStatus('wpdemo', d, false, touched), note: (d) => onNote('wpdemo', d, false), result: (d) => onResult('wpdemo', d, false), bank: (d) => onBank('wpdemo', d, false), mail: (d) => onMail('wpdemo', d), message: (d) => onMessage('wpdemo', d, false) });
       ctx.subscriptions.push(demo.stop);
       setTimeout(() => { try { mu.panels.open(ID); } catch { /* host */ } }, 50);
     }

@@ -1,0 +1,7 @@
+{
+  "$comment": "Wristpad.PhotoGet: ask for a Spacebook photo by the person's Spacebook key (a card's key); no key is your own. The game answers Wristpad.Photo.",
+  "type": "object",
+  "properties": {
+    "key": { "type": "string" }
+  }
+}

@@ -68,6 +68,7 @@ export const SB_COPY = {
   removeAsk: (name: string) => `Remove ${name} from your Spacebook?`,
   remove: 'Remove',
   cancel: 'Cancel',
+  changePhoto: 'Change your photo',
   whatYouKnow: 'What you know',
   knowNothing: 'Nothing learned yet.',
   source: { told: 'they told you', gift: 'from a gift', delivery: 'from a delivery' } as Record<string, string>,
@@ -129,12 +130,12 @@ export const SB_COPY = {
 const T = SB_COPY;
 
 // ─── the wire shapes, normalized ───
-interface Card { key: string; name: string; role: string; status: string; acquaintance: string; location: string; blurb: string; buddy: boolean; viewable: boolean }
+interface Card { key: string; name: string; role: string; status: string; acquaintance: string; location: string; blurb: string; buddy: boolean; viewable: boolean; photo: string }
 interface Learned { field: string; label: string; value: string; source: string; time: number }
 interface Note { id: number; text: string; time: number; edited: number }
 interface Lately { cause: string; effect: string; when: string; time: number }
 interface Contact extends Card { learned: Learned[]; notes: Note[]; lately: Lately[] }
-interface List { self: { name: string; blurb: string; public: boolean; share_friends: boolean }; pending: Card[]; buddies: Card[]; error: string; cached: number }
+interface List { self: { name: string; blurb: string; public: boolean; share_friends: boolean; photo: string }; pending: Card[]; buddies: Card[]; error: string; cached: number }
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -144,7 +145,7 @@ export function cardOf(v: unknown): Card | null {
   const o = obj(v);
   const key = str(o.key), name = str(o.name);
   if (!key && !name) return null;
-  return { key, name, role: str(o.role), status: str(o.status) || 'unknown', acquaintance: str(o.acquaintance), location: str(o.location), blurb: str(o.blurb), buddy: o.buddy === true, viewable: o.viewable === true };
+  return { key, name, role: str(o.role), status: str(o.status) || 'unknown', acquaintance: str(o.acquaintance), location: str(o.location), blurb: str(o.blurb), buddy: o.buddy === true, viewable: o.viewable === true, photo: str(o.photo) };
 }
 export function contactOf(v: unknown): Contact | null {
   const card = cardOf(v);
@@ -162,7 +163,7 @@ export function listOf(v: unknown): List | null {
   if (!o.self || !Array.isArray(o.pending) || !Array.isArray(o.buddies)) return null;
   const s = obj(o.self);
   const cards = (a: unknown[]) => a.map(cardOf).filter((x): x is Card => !!x);
-  return { self: { name: str(s.name), blurb: str(s.blurb), public: s.public === true, share_friends: s.share_friends === true }, pending: cards(o.pending), buddies: cards(o.buddies).map((b) => ({ ...b, buddy: true })), error: str(o.error), cached: num(o.cached) };
+  return { self: { name: str(s.name), blurb: str(s.blurb), public: s.public === true, share_friends: s.share_friends === true, photo: str(s.photo) }, pending: cards(o.pending), buddies: cards(o.buddies).map((b) => ({ ...b, buddy: true })), error: str(o.error), cached: num(o.cached) };
 }
 
 /**
@@ -277,7 +278,14 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
   const go = (screen: string, state: Record<string, unknown> = {}) => { s.missed = ''; ctx.push(screen, state); };
   const tabs = (on: 'feed' | 'people') => h('div', { class: c('seg'), role: 'tablist', 'aria-label': T.views },
     ...(['feed', 'people'] as const).map((t) => btn(`sb-tab-${t}`, { role: 'tab', class: t === on ? 'on' : '', 'aria-selected': String(t === on), 'data-testid': `sb-tab-${t}`, onclick: () => { if (t !== on) { s.missed = ''; ctx.replace(t); } } }, t === 'feed' ? T.feed : T.people)));
-  const av = (name: string, status = '') => h('span', { class: `${c('av')}${status === 'deceased' ? ' dead' : ''}`, 'aria-hidden': 'true' }, initials(name));
+  /** A person's face: their photo when they have one you may see (fetched once by its token), else their initials. */
+  const face = (name: string, status: string, key: string, photo: string, big = false) => {
+    const u = photo ? ctx.photo(key, photo) : null;
+    return h('span', { class: `${c('av')}${big ? ' big' : ''}${status === 'deceased' ? ' dead' : ''}${u ? ' ph' : ''}`, 'aria-hidden': 'true' }, u ? h('img', { src: u, alt: '', draggable: 'false' }) : initials(name));
+  };
+  const av = (p: { name: string; status?: string; key?: string; photo?: string }) => face(p.name, p.status ?? '', p.key ?? '', p.photo ?? '');
+  /** Your own face; on your own pad it opens the photo screen. */
+  const meFace = (me: { name: string; photo: string }) => face(me.name, 'online', '', me.photo, true);
   const plate = (status: string) => h('span', { class: `plate${status === 'online' ? ' on' : ''} ${c('plate')}` }, T.status[status] ?? status);
   const conn = (w: string) => (w ? h('span', { class: `${c('conn')}${HOSTILE.test(w) ? ' bad' : ''}` }, w) : null);
   const line = (...parts: Array<HTMLElement | string | null>) => {
@@ -298,7 +306,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
   };
   const personRow = (p: Card, sub: Array<HTMLElement | string | null>, extra: HTMLElement | null, testid: string) =>
     btn(`sb-p-${testid}-${p.key}`, { class: `${c('row')} ${p.status}`, 'data-testid': `sb-${testid}`, 'data-key': p.key, 'aria-label': `${p.name}, ${T.status[p.status] ?? p.status}`, onclick: () => openContact(p.key, p) },
-      av(p.name, p.status), h('span', { class: c('rb') }, h('b', {}, p.name), h('small', {}, ...line(...sub)), extra), plate(p.status));
+      av(p), h('span', { class: c('rb') }, h('b', {}, p.name), h('small', {}, ...line(...sub)), extra), plate(p.status));
 
   // ─── the stopped program and other states ───
   if (app && app.state !== 'running') {
@@ -332,7 +340,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
   const setAsk = (kind: string, key: string, id = 0) => { view.ask = { kind, key, id }; ctx.redraw(); };
 
   const pendingBlock = (p: Card, testid: string, full: boolean) => h('div', { class: c(full ? 'reqcard' : 'req'), 'data-testid': testid, 'data-key': p.key },
-    h('div', { class: c('rq') }, av(p.name, p.status), h('span', { class: c('rb') }, h('b', {}, p.name), h('small', {}, full ? p.blurb || T.wants : T.wants)), full ? plate(p.status) : null),
+    h('div', { class: c('rq') }, av(p), h('span', { class: c('rb') }, h('b', {}, p.name), h('small', {}, full ? p.blurb || T.wants : T.wants)), full ? plate(p.status) : null),
     askIs('decline', p.key) ? askRow(T.declineAsk(p.name), T.decline, () => act(ctx, s, `remove:${p.key}`, 'Spacebook.Remove', { key: p.key }), 'sb-decline-ask')
       : ro ? null : h('div', { class: c('btns') },
         btn(`sb-accept-${p.key}`, { class: 'pill', 'data-testid': 'sb-accept', 'aria-busy': busy(`accept:${p.key}`) ? 'true' : null, onclick: () => act(ctx, s, `accept:${p.key}`, 'Spacebook.Accept', { key: p.key }) }, glyph('check'), label(`accept:${p.key}`, T.accept)),
@@ -350,7 +358,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
         s.contacts === null ? fine(T.loading) : rows.length ? h('ol', { class: c('feed') }, ...rows.map((r, i) => {
           const mood = moodOf(r.effect);
           return h('li', {}, btn(`sb-ev${i}`, { class: `${c('ev')}${mood < 0 ? ' bad' : ''}`, 'data-testid': 'sb-ev', onclick: () => openContact(r.key) },
-            av(r.name), h('span', { class: c('evb') }, h('span', { class: c('evt') }, h('b', {}, r.name), ` ${r.effect}`), h('small', {}, r.cause)),
+            av({ name: r.name, key: r.key, photo: s.contacts?.find((x) => x.key === r.key)?.photo ?? '' }), h('span', { class: c('evb') }, h('span', { class: c('evt') }, h('b', {}, r.name), ` ${r.effect}`), h('small', {}, r.cause)),
             h('span', { class: c('when') }, h('span', { class: c('mood'), role: 'img', 'aria-label': mood > 0 ? T.better : mood < 0 ? T.worse : '' }, glyph(mood > 0 ? 'up' : mood < 0 ? 'down' : 'flat')), h('span', {}, r.when))));
         })) : fine(s.contactsError || T.noLately))];
     }
@@ -385,7 +393,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
       };
       return [kit.statusBar(), head(T.contact), h('div', { class: `body ${c('body')}`, 'data-testid': 'sb-contact', 'data-key': key },
         ...banner(),
-        h('section', { class: c('card') }, h('span', { class: `${c('av')} big`, 'aria-hidden': 'true' }, initials(p.name)),
+        h('section', { class: c('card') }, face(p.name, p.status, key, p.photo, true),
           h('span', { class: c('mb') }, h('span', { class: c('nm') }, h('b', { 'data-testid': 'sb-contact-name' }, p.name), plate(p.status)),
             p.role ? h('span', {}, p.role) : null, conn(p.acquaintance), p.location ? h('span', { class: c('dim') }, p.location) : null)),
         prof?.error && !contact ? fine(prof.error, 'sb-profile-error') : p.blurb ? h('p', { class: c('blurb') }, p.blurb) : !p.viewable ? fine(T.privateProfile) : null,
@@ -431,7 +439,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
           btn('sb-search', { class: 'pill', 'data-testid': 'sb-search', onclick: () => search() }, T.search)),
         res ? fine(res.results.length ? T.results(res.results.length, res.term) : T.noResults(res.term), 'sb-results') : null,
         ...(res ? res.results.map((r) => h('div', { class: `${c('res')} ${r.status}`, 'data-testid': 'sb-result', 'data-key': r.key },
-          btn(`sb-r-${r.key}`, { class: c('resopen'), 'aria-label': r.name, onclick: () => openContact(r.key, r) }, av(r.name, r.status), h('span', { class: c('rb') }, h('b', {}, r.name), h('small', {}, r.blurb || r.role))),
+          btn(`sb-r-${r.key}`, { class: c('resopen'), 'aria-label': r.name, onclick: () => openContact(r.key, r) }, av(r), h('span', { class: c('rb') }, h('b', {}, r.name), h('small', {}, r.blurb || r.role))),
           r.buddy ? h('span', { class: `plate ${c('plate')}` }, T.isBuddy) : ro ? null
             : btn(`sb-add-${r.key}`, { class: 'pill ghost', 'data-testid': 'sb-add', 'aria-label': T.addLabel(r.name), onclick: () => act(ctx, s, `add:${r.key}`, 'Spacebook.Add', { key: r.key }) }, glyph('plus'), label(`add:${r.key}`, T.add)))) : []),
         fine(T.searchFine))];
@@ -447,7 +455,7 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
       return [kit.statusBar(), head(T.yourProfile), h('div', { class: `body ${c('body')}`, 'data-testid': 'sb-compose' },
         ...banner(),
         kit.sec(T.howSeen),
-        h('section', { class: `${c('card')} prev` }, h('span', { class: `${c('av')} big`, 'aria-hidden': 'true' }, initials(me.name)), h('span', { class: c('mb') }, h('span', { class: c('nm') }, h('b', {}, me.name), plate('online')), prev)),
+        h('section', { class: `${c('card')} prev` }, ro ? meFace(me) : btn('sb-photo', { class: c('phbtn'), 'data-testid': 'sb-photo', 'aria-label': T.changePhoto, title: T.changePhoto, onclick: () => ctx.pickPhoto() }, meFace(me), h('span', { class: c('phcam'), 'aria-hidden': 'true' }, kit.icon('camera'))), h('span', { class: c('mb') }, h('span', { class: c('nm') }, h('b', {}, me.name), plate('online')), prev)),
         kit.sec(T.blurb),
         h('label', { class: c('field') },
           h('textarea', { rows: '2', maxlength: String(BLURB_MAX), 'aria-label': T.blurb, 'data-testid': 'sb-blurb', disabled: ro ? true : null, ...k('sb-blurb'),
@@ -467,13 +475,13 @@ function draw(ctx: AppCtx, kit: AppKit, view: AppView): HTMLElement[] {
       return [kit.statusBar(), head(T.title, findKey()), tabs('people'), h('div', { class: `body ${c('body')}`, 'data-testid': 'sb-people' },
         ...banner(),
         btn('sb-me', { class: c('me'), 'data-testid': 'sb-me', 'aria-label': T.editProfile, onclick: () => go('compose', { draft: me.blurb }) },
-          h('span', { class: `${c('av')} big`, 'aria-hidden': 'true' }, initials(me.name)),
+          meFace(me),
           h('span', { class: c('mb') }, h('b', {}, me.name),
             h('span', { class: c('plates') }, h('span', { class: `plate ${c('plate')}` }, me.public ? T.isPublic : T.isPrivate), h('span', { class: `plate ${c('plate')}` }, me.share_friends ? T.friendsShared : T.friendsHidden)),
             h('span', { class: c('dim') }, me.blurb || T.noBlurb)),
           h('span', { class: c('go') }, glyph('pen'))),
         first ? btn('sb-strip', { class: c('strip'), 'data-testid': 'sb-strip', onclick: () => go('requests') },
-          av(first.name, first.status), h('span', { class: c('rb') }, h('b', {}, first.name), h('small', {}, T.wants)), h('span', { class: c('count') }, String(l.pending.length)), glyph('chev')) : null,
+          av(first), h('span', { class: c('rb') }, h('b', {}, first.name), h('small', {}, T.wants)), h('span', { class: c('count') }, String(l.pending.length)), glyph('chev')) : null,
         kit.sec(T.buddies, l.buddies.length),
         ...(l.buddies.length ? l.buddies.map((b) => personRow(b, [conn(b.acquaintance), b.location || b.role || null], null, 'buddy')) : [fine(T.noBuddies)]),
         kit.sec(T.known, s.contacts ? others.length : undefined),
@@ -498,6 +506,12 @@ const CSS = `
 .wp .spacebook-dim{color:var(--wp-dim);font-size:12px}
 .wp .spacebook-av{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid var(--wp-dim);font-size:13px;letter-spacing:.04em;color:var(--wp-lcd-hi);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .spacebook-av.big{width:56px;height:56px;font-size:17px}
+.wp .spacebook-av.ph{padding:0;overflow:hidden}
+.wp .spacebook-av.ph img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.8) contrast(1.05)}
+.wp .spacebook-phbtn{position:relative;flex:none;display:block;padding:0}
+.wp .spacebook-phbtn:hover .spacebook-av,.wp .spacebook-phbtn:focus-visible .spacebook-av{border-color:var(--wp-lcd)}
+.wp .spacebook-phcam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;display:grid;place-items:center;color:var(--wp-lcd-hi);background:var(--wp-lcd-bg2);border:1px solid var(--wp-dim)}
+.wp .spacebook-phcam .ic{width:14px;height:14px}
 .wp .spacebook-av.dead{text-decoration:line-through;opacity:.6}
 .wp .spacebook-plate{flex:none}
 .wp .spacebook-conn{color:var(--wp-lcd-hi)}

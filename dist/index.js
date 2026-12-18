@@ -55,6 +55,17 @@ var COPY = {
   handle: "Handle",
   idLabel: "ID",
   portrait: "Portrait",
+  // your Spacebook photo (the ID card's portrait on your own pad)
+  changePhoto: "Change your photo",
+  photoTitle: "Profile photo",
+  photoHint: "Drag to frame your face. Pinch or scroll to zoom.",
+  photoUse: "Use photo",
+  photoSending: "Sending",
+  cancel: "Cancel",
+  /** (game) the same words the game uses when it refuses one. */
+  photoNotPicture: "That file isn't a picture your pad can read.",
+  photoTooLarge: "That picture is too large.",
+  photoNoAnswer: "Nothing changed here. Check the main window for the game's answer.",
   latest: "Latest",
   newCount: (n) => `${n} new`,
   nothingNew: "Nothing new.",
@@ -303,6 +314,20 @@ var LAYOUT = `
 .wp .idc{display:flex;gap:12px;align-items:stretch;flex:none}
 .wp .portrait{position:relative;width:104px;height:120px;flex:none;overflow:hidden;border:1px solid var(--wp-dim);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .portrait .sil{position:absolute;inset:0;width:100%;height:100%;display:block;fill:var(--wp-faint);opacity:.75}
+.wp button.portrait{padding:0;display:block;cursor:pointer}
+.wp button.portrait:hover,.wp button.portrait:focus-visible{border-color:var(--wp-lcd)}
+.wp .portrait .ph,.wp .mstrip .mport .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.8) contrast(1.05)}
+.wp .mstrip .mport{position:relative}
+.wp .portrait .edit{position:absolute;right:3px;bottom:3px;width:24px;height:24px;display:grid;place-items:center;color:var(--wp-lcd-hi);background:color-mix(in srgb,var(--wp-lcd-bg2) 85%,transparent);border:1px solid var(--wp-dim);opacity:.85}
+.wp .portrait .edit .ic{width:15px;height:15px}
+.wp .body.photo{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px}
+.wp .photo-frame{position:relative;width:208px;height:240px;flex:none;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--wp-lcd);background:#000;user-select:none}
+.wp .photo-frame:active{cursor:grabbing}
+.wp .photo-frame:focus-visible{outline:2px solid var(--wp-lcd-hi);outline-offset:2px}
+.wp .photo-frame .src{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.wp .photo-frame .guide{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wp-lcd) 40%,transparent);background:linear-gradient(var(--wp-faint),var(--wp-faint)) 33.3% 0/1px 100% no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 66.6% 0/1px 100% no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 0 33.3%/100% 1px no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 0 66.6%/100% 1px no-repeat;opacity:.5}
+.wp .photo-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.wp .fine.err{color:var(--wp-lcd-hi)}
 .wp .portrait .tag{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:2px 0;color:var(--wp-faint);background:var(--wp-lcd-bg2)}
 .wp .idr{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .wp .idr .nm{display:block;font-size:24px;line-height:1;color:var(--wp-lcd-hi);text-transform:uppercase;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -471,6 +496,7 @@ var ICONS = {
   bell: [P("M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4")],
   light: [P("M9 3h6l-1 6h-4zM10 9h4v12h-4z")],
   list: [P("M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01")],
+  camera: [P("M4 8h3l2-3h6l2 3h3v11H4z"), ["circle", { cx: "12", cy: "13", r: "3.5" }]],
   lock: [["rect", { x: "5", y: "11", width: "14", height: "10" }], P("M8 11V7a4 4 0 0 1 8 0v4")]
 };
 var svg = (viewBox, cls, shapes) => {
@@ -650,7 +676,7 @@ function statusOf(data) {
     available: data.available,
     error: str(data.error),
     pad: data.available ? pad : pad && pad.label ? pad : null,
-    account: { handle: str(acc.handle), id: str(acc.id), mine: bool(acc.mine, true) },
+    account: { handle: str(acc.handle), id: str(acc.id), mine: bool(acc.mine, true), photo: str(acc.photo).trim() },
     carrier: { state: oneOf(car.state, CARRIERS, "nosignal"), where: str(car.where), synced: num(car.synced), held: int(car.held) },
     storage: sto ? { free: int(sto.free), total: int(sto.total) } : null,
     compute: cmp ? { used: int(cmp.used), total: int(cmp.total) } : null,
@@ -684,6 +710,7 @@ function resultOf(data) {
   if (!isObj(data) || typeof data.ok !== "boolean") return null;
   const out = { action: str(data.action).toLowerCase(), ok: data.ok, text: clean(data.text), app: str(data.app).trim().toLowerCase() };
   if (typeof data.on === "boolean") out.on = data.on;
+  if (typeof data.photo === "string") out.photo = data.photo.trim();
   return out;
 }
 function bankOf(data) {
@@ -1343,6 +1370,7 @@ var SB_COPY = {
   removeAsk: (name) => `Remove ${name} from your Spacebook?`,
   remove: "Remove",
   cancel: "Cancel",
+  changePhoto: "Change your photo",
   whatYouKnow: "What you know",
   knowNothing: "Nothing learned yet.",
   source: { told: "they told you", gift: "from a gift", delivery: "from a delivery" },
@@ -1410,7 +1438,7 @@ function cardOf(v) {
   const o = obj(v);
   const key = str2(o.key), name = str2(o.name);
   if (!key && !name) return null;
-  return { key, name, role: str2(o.role), status: str2(o.status) || "unknown", acquaintance: str2(o.acquaintance), location: str2(o.location), blurb: str2(o.blurb), buddy: o.buddy === true, viewable: o.viewable === true };
+  return { key, name, role: str2(o.role), status: str2(o.status) || "unknown", acquaintance: str2(o.acquaintance), location: str2(o.location), blurb: str2(o.blurb), buddy: o.buddy === true, viewable: o.viewable === true, photo: str2(o.photo) };
 }
 function contactOf(v) {
   const card2 = cardOf(v);
@@ -1428,7 +1456,7 @@ function listOf(v) {
   if (!o.self || !Array.isArray(o.pending) || !Array.isArray(o.buddies)) return null;
   const s = obj(o.self);
   const cards = (a) => a.map(cardOf).filter((x) => !!x);
-  return { self: { name: str2(s.name), blurb: str2(s.blurb), public: s.public === true, share_friends: s.share_friends === true }, pending: cards(o.pending), buddies: cards(o.buddies).map((b) => ({ ...b, buddy: true })), error: str2(o.error), cached: num2(o.cached) };
+  return { self: { name: str2(s.name), blurb: str2(s.blurb), public: s.public === true, share_friends: s.share_friends === true, photo: str2(s.photo) }, pending: cards(o.pending), buddies: cards(o.buddies).map((b) => ({ ...b, buddy: true })), error: str2(o.error), cached: num2(o.cached) };
 }
 function moodOf(effect) {
   let score = 0;
@@ -1542,7 +1570,12 @@ function draw(ctx, kit, view) {
       }
     } }, t === "feed" ? T2.feed : T2.people))
   );
-  const av = (name, status = "") => h2("span", { class: `${c("av")}${status === "deceased" ? " dead" : ""}`, "aria-hidden": "true" }, initials(name));
+  const face = (name, status, key, photo, big = false) => {
+    const u = photo ? ctx.photo(key, photo) : null;
+    return h2("span", { class: `${c("av")}${big ? " big" : ""}${status === "deceased" ? " dead" : ""}${u ? " ph" : ""}`, "aria-hidden": "true" }, u ? h2("img", { src: u, alt: "", draggable: "false" }) : initials(name));
+  };
+  const av = (p) => face(p.name, p.status ?? "", p.key ?? "", p.photo ?? "");
+  const meFace = (me) => face(me.name, "online", "", me.photo, true);
   const plate = (status) => h2("span", { class: `plate${status === "online" ? " on" : ""} ${c("plate")}` }, T2.status[status] ?? status);
   const conn = (w) => w ? h2("span", { class: `${c("conn")}${HOSTILE.test(w) ? " bad" : ""}` }, w) : null;
   const line = (...parts) => {
@@ -1564,7 +1597,7 @@ function draw(ctx, kit, view) {
   const personRow = (p, sub, extra, testid) => btn(
     `sb-p-${testid}-${p.key}`,
     { class: `${c("row")} ${p.status}`, "data-testid": `sb-${testid}`, "data-key": p.key, "aria-label": `${p.name}, ${T2.status[p.status] ?? p.status}`, onclick: () => openContact(p.key, p) },
-    av(p.name, p.status),
+    av(p),
     h2("span", { class: c("rb") }, h2("b", {}, p.name), h2("small", {}, ...line(...sub)), extra),
     plate(p.status)
   );
@@ -1630,7 +1663,7 @@ function draw(ctx, kit, view) {
   const pendingBlock = (p, testid, full) => h2(
     "div",
     { class: c(full ? "reqcard" : "req"), "data-testid": testid, "data-key": p.key },
-    h2("div", { class: c("rq") }, av(p.name, p.status), h2("span", { class: c("rb") }, h2("b", {}, p.name), h2("small", {}, full ? p.blurb || T2.wants : T2.wants)), full ? plate(p.status) : null),
+    h2("div", { class: c("rq") }, av(p), h2("span", { class: c("rb") }, h2("b", {}, p.name), h2("small", {}, full ? p.blurb || T2.wants : T2.wants)), full ? plate(p.status) : null),
     askIs("decline", p.key) ? askRow(T2.declineAsk(p.name), T2.decline, () => act(ctx, s, `remove:${p.key}`, "Spacebook.Remove", { key: p.key }), "sb-decline-ask") : ro ? null : h2(
       "div",
       { class: c("btns") },
@@ -1653,7 +1686,7 @@ function draw(ctx, kit, view) {
           return h2("li", {}, btn(
             `sb-ev${i}`,
             { class: `${c("ev")}${mood < 0 ? " bad" : ""}`, "data-testid": "sb-ev", onclick: () => openContact(r.key) },
-            av(r.name),
+            av({ name: r.name, key: r.key, photo: s.contacts?.find((x) => x.key === r.key)?.photo ?? "" }),
             h2("span", { class: c("evb") }, h2("span", { class: c("evt") }, h2("b", {}, r.name), ` ${r.effect}`), h2("small", {}, r.cause)),
             h2("span", { class: c("when") }, h2("span", { class: c("mood"), role: "img", "aria-label": mood > 0 ? T2.better : mood < 0 ? T2.worse : "" }, glyph(mood > 0 ? "up" : mood < 0 ? "down" : "flat")), h2("span", {}, r.when))
           ));
@@ -1726,7 +1759,7 @@ function draw(ctx, kit, view) {
         h2(
           "section",
           { class: c("card") },
-          h2("span", { class: `${c("av")} big`, "aria-hidden": "true" }, initials(p.name)),
+          face(p.name, p.status, key, p.photo, true),
           h2(
             "span",
             { class: c("mb") },
@@ -1826,7 +1859,7 @@ function draw(ctx, kit, view) {
         ...res ? res.results.map((r) => h2(
           "div",
           { class: `${c("res")} ${r.status}`, "data-testid": "sb-result", "data-key": r.key },
-          btn(`sb-r-${r.key}`, { class: c("resopen"), "aria-label": r.name, onclick: () => openContact(r.key, r) }, av(r.name, r.status), h2("span", { class: c("rb") }, h2("b", {}, r.name), h2("small", {}, r.blurb || r.role))),
+          btn(`sb-r-${r.key}`, { class: c("resopen"), "aria-label": r.name, onclick: () => openContact(r.key, r) }, av(r), h2("span", { class: c("rb") }, h2("b", {}, r.name), h2("small", {}, r.blurb || r.role))),
           r.buddy ? h2("span", { class: `plate ${c("plate")}` }, T2.isBuddy) : ro ? null : btn(`sb-add-${r.key}`, { class: "pill ghost", "data-testid": "sb-add", "aria-label": T2.addLabel(r.name), onclick: () => act(ctx, s, `add:${r.key}`, "Spacebook.Add", { key: r.key }) }, glyph("plus"), label2(`add:${r.key}`, T2.add))
         )) : [],
         fine(T2.searchFine)
@@ -1850,7 +1883,7 @@ function draw(ctx, kit, view) {
         { class: `body ${c("body")}`, "data-testid": "sb-compose" },
         ...banner(),
         kit.sec(T2.howSeen),
-        h2("section", { class: `${c("card")} prev` }, h2("span", { class: `${c("av")} big`, "aria-hidden": "true" }, initials(me.name)), h2("span", { class: c("mb") }, h2("span", { class: c("nm") }, h2("b", {}, me.name), plate("online")), prev)),
+        h2("section", { class: `${c("card")} prev` }, ro ? meFace(me) : btn("sb-photo", { class: c("phbtn"), "data-testid": "sb-photo", "aria-label": T2.changePhoto, title: T2.changePhoto, onclick: () => ctx.pickPhoto() }, meFace(me), h2("span", { class: c("phcam"), "aria-hidden": "true" }, kit.icon("camera"))), h2("span", { class: c("mb") }, h2("span", { class: c("nm") }, h2("b", {}, me.name), plate("online")), prev)),
         kit.sec(T2.blurb),
         h2(
           "label",
@@ -1900,7 +1933,7 @@ function draw(ctx, kit, view) {
         btn(
           "sb-me",
           { class: c("me"), "data-testid": "sb-me", "aria-label": T2.editProfile, onclick: () => go2("compose", { draft: me.blurb }) },
-          h2("span", { class: `${c("av")} big`, "aria-hidden": "true" }, initials(me.name)),
+          meFace(me),
           h2(
             "span",
             { class: c("mb") },
@@ -1913,7 +1946,7 @@ function draw(ctx, kit, view) {
         first ? btn(
           "sb-strip",
           { class: c("strip"), "data-testid": "sb-strip", onclick: () => go2("requests") },
-          av(first.name, first.status),
+          av(first),
           h2("span", { class: c("rb") }, h2("b", {}, first.name), h2("small", {}, T2.wants)),
           h2("span", { class: c("count") }, String(l.pending.length)),
           glyph("chev")
@@ -1948,6 +1981,12 @@ var CSS2 = `
 .wp .spacebook-dim{color:var(--wp-dim);font-size:12px}
 .wp .spacebook-av{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid var(--wp-dim);font-size:13px;letter-spacing:.04em;color:var(--wp-lcd-hi);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .spacebook-av.big{width:56px;height:56px;font-size:17px}
+.wp .spacebook-av.ph{padding:0;overflow:hidden}
+.wp .spacebook-av.ph img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.8) contrast(1.05)}
+.wp .spacebook-phbtn{position:relative;flex:none;display:block;padding:0}
+.wp .spacebook-phbtn:hover .spacebook-av,.wp .spacebook-phbtn:focus-visible .spacebook-av{border-color:var(--wp-lcd)}
+.wp .spacebook-phcam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;display:grid;place-items:center;color:var(--wp-lcd-hi);background:var(--wp-lcd-bg2);border:1px solid var(--wp-dim)}
+.wp .spacebook-phcam .ic{width:14px;height:14px}
 .wp .spacebook-av.dead{text-decoration:line-through;opacity:.6}
 .wp .spacebook-plate{flex:none}
 .wp .spacebook-conn{color:var(--wp-lcd-hi)}
@@ -8287,6 +8326,140 @@ function moduleFor(key) {
 }
 var liveModules = () => APP_MODULES.filter((m) => !m.stub);
 
+// src/photo.ts
+var PHOTO = { frameW: 208, frameH: 240, outW: 208, outH: 240, maxChars: 22e3, maxFileBytes: 20 * 1024 * 1024, maxZoom: 4 };
+var PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+var DATA_URL = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+var isPhotoUrl = (v) => typeof v === "string" && v.length < 64e3 && DATA_URL.test(v);
+var isPhotoType = (t) => PHOTO_TYPES.includes(t);
+function coverSize(imgW, imgH, frameW, frameH, z) {
+  const s = Math.max(frameW / imgW, frameH / imgH) * Math.max(1, z);
+  return { w: imgW * s, h: imgH * s, s };
+}
+function clampCrop(c2, imgW, imgH, frameW = PHOTO.frameW, frameH = PHOTO.frameH) {
+  const z = Math.min(PHOTO.maxZoom, Math.max(1, Number.isFinite(c2.z) ? c2.z : 1));
+  const { w, h: h2 } = coverSize(imgW, imgH, frameW, frameH, z);
+  const mx = Math.max(0, (w - frameW) / 2), my = Math.max(0, (h2 - frameH) / 2);
+  const cl = (v, m) => Math.min(m, Math.max(-m, Number.isFinite(v) ? v : 0));
+  return { z, x: cl(c2.x, mx), y: cl(c2.y, my) };
+}
+function cropRect(c2, imgW, imgH, frameW = PHOTO.frameW, frameH = PHOTO.frameH) {
+  const k = clampCrop(c2, imgW, imgH, frameW, frameH);
+  const { w, h: h2, s } = coverSize(imgW, imgH, frameW, frameH, k.z);
+  const left = (frameW - w) / 2 + k.x, top = (frameH - h2) / 2 + k.y;
+  return { sx: -left / s, sy: -top / s, sw: frameW / s, sh: frameH / s };
+}
+function zoomAt(c2, z, px, py, imgW, imgH) {
+  const from = coverSize(imgW, imgH, PHOTO.frameW, PHOTO.frameH, c2.z).s;
+  const nz = Math.min(PHOTO.maxZoom, Math.max(1, z));
+  const to = coverSize(imgW, imgH, PHOTO.frameW, PHOTO.frameH, nz).s;
+  const r = to / from;
+  return clampCrop({ z: nz, x: px - (px - c2.x) * r, y: py - (py - c2.y) * r }, imgW, imgH);
+}
+async function loadImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    const ok = await new Promise((res) => {
+      img.onload = () => res(true);
+      img.onerror = () => res(false);
+      img.src = url;
+    });
+    if (!ok || !img.naturalWidth || !img.naturalHeight) return null;
+    if (typeof img.decode === "function") await img.decode().catch(() => void 0);
+    return img;
+  } catch {
+    return null;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+}
+function renderCrop(img, c2, doc = document) {
+  const r = cropRect(c2, img.naturalWidth, img.naturalHeight);
+  const cv = doc.createElement("canvas");
+  cv.width = PHOTO.outW;
+  cv.height = PHOTO.outH;
+  const g = cv.getContext("2d");
+  if (!g) return "";
+  g.fillStyle = "#000";
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, r.sx, r.sy, r.sw, r.sh, 0, 0, cv.width, cv.height);
+  for (const q of [0.85, 0.75, 0.65, 0.55, 0.45, 0.35]) {
+    const u = cv.toDataURL("image/jpeg", q);
+    if (u.length <= PHOTO.maxChars && isPhotoUrl(u)) return u;
+  }
+  return "";
+}
+var PhotoCache = class {
+  constructor(send, perMinute = 15, max = 200) {
+    this.send = send;
+    this.perMinute = perMinute;
+    this.max = max;
+  }
+  send;
+  perMinute;
+  max;
+  byToken = /* @__PURE__ */ new Map();
+  asked = /* @__PURE__ */ new Set();
+  queue = [];
+  sent = [];
+  timer = null;
+  /** The picture for `token`, or null (and ask for it once, as `key` — '' for yourself). */
+  get(sid, key, token) {
+    if (!token) return null;
+    const have = this.byToken.get(token);
+    if (have) return have;
+    if (sid && !this.asked.has(token)) {
+      this.asked.add(token);
+      this.queue.push({ sid, key, token });
+      this.drain();
+    }
+    return null;
+  }
+  /** A `Wristpad.Photo` arrived: keep it. True when it was new. */
+  put(token, data) {
+    if (!token || !isPhotoUrl(data)) return false;
+    if (this.byToken.get(token) === data) return false;
+    this.byToken.set(token, data);
+    while (this.byToken.size > this.max) {
+      const k = this.byToken.keys().next().value;
+      if (k === void 0) break;
+      this.byToken.delete(k);
+      this.asked.delete(k);
+    }
+    return true;
+  }
+  has(token) {
+    return this.byToken.has(token);
+  }
+  drain() {
+    if (this.timer) return;
+    const now = Date.now();
+    this.sent = this.sent.filter((t) => now - t < 6e4);
+    while (this.queue.length && this.sent.length < this.perMinute) {
+      const q = this.queue.shift();
+      this.sent.push(now);
+      this.send(q.sid, q.key);
+    }
+    if (this.queue.length) {
+      const wait2 = Math.max(250, 6e4 - (now - (this.sent[0] ?? now)));
+      this.timer = setTimeout(() => {
+        this.timer = null;
+        this.drain();
+      }, wait2);
+      this.timer.unref?.();
+    }
+  }
+  stop() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    this.queue = [];
+  }
+};
+
 // src/index.ts
 var ID = "wristpad";
 var PKG = "Wristpad.Status";
@@ -8298,6 +8471,7 @@ var WIDTH = { open: 392, openMin: 300, max: 480, rail: 80 };
 var NOTES_MAX = 30;
 var TOAST_MS = 4200;
 var OPEN_WAIT_MS = 1500;
+var PHOTO_WAIT_MS = 8e3;
 var PANEL_APPS = { spacebook: "spacebook", board: "mesh", mesh: "mesh" };
 var put = (el, ...kids) => el.replaceChildren(...kids.filter(Boolean));
 var isTrue = (v) => v === true;
@@ -8341,6 +8515,10 @@ var index_default = defineExtension({
     const unseen = /* @__PURE__ */ new Map();
     const mails = /* @__PURE__ */ new Map();
     const answers = /* @__PURE__ */ new Map();
+    const photos = new PhotoCache((sid, key) => {
+      void send(sid, "Wristpad.PhotoGet", key ? { key } : {});
+    });
+    ctx.subscriptions.push(() => photos.stop());
     const answersOf = (sid) => [...answers.get(sid) ?? []];
     const sessionOf = (sid) => mu.sessions.list().find((s) => s.id === sid);
     let demo = null;
@@ -8639,6 +8817,8 @@ var index_default = defineExtension({
           store: { get: (k, d) => store.get(`app.${key}.${k}`, d), set: (k, v) => store.set(`app.${key}.${k}`, v) },
           notes: () => noteList().filter((n) => m.keys.includes(n.app)).map((n) => ({ kind: n.kind, text: noteBody(n), when: n.when })),
           steady: steadyNow,
+          photo: (key2, token) => photos.get(sid, key2, token),
+          pickPhoto: () => void pickPhoto(),
           openPanel: async (id) => {
             try {
               await ctx.api(id);
@@ -8826,7 +9006,12 @@ var index_default = defineExtension({
         );
       };
       const stateScreen = (big, why, testid, extra = null, dots = false) => [statusBar(pad()), h("div", { class: "state", role: "status", "data-testid": testid }, h("span", { class: `big${dots ? " dots" : ""}` }, big), why ? h("span", { class: "why" }, why) : null, extra)];
-      const portrait = (cls = "portrait") => h("div", { class: cls, role: "img", "aria-label": COPY.portrait }, silhouette());
+      const myPhoto = (st2 = pad()) => st2?.account.mine && st2.account.photo ? photos.get(sid, "", st2.account.photo) : null;
+      const photoFace = (st2) => {
+        const u = myPhoto(st2);
+        return u ? h("img", { class: "ph", src: u, alt: "", draggable: "false" }) : silhouette();
+      };
+      const portrait = (st2) => st2.account.mine ? h("button", keyed("portrait", { class: "portrait", type: "button", "data-testid": "wp-portrait", "aria-label": COPY.changePhoto, title: COPY.changePhoto, onclick: () => void pickPhoto() }), photoFace(st2), h("span", { class: "edit", "aria-hidden": "true" }, icon("camera"))) : h("div", { class: "portrait", role: "img", "aria-label": COPY.portrait }, silhouette());
       const nameOf = (st2) => {
         if (!st2.account.mine) return COPY.borrowed;
         const cn = (() => {
@@ -8859,7 +9044,7 @@ var index_default = defineExtension({
             h(
               "div",
               { class: "idc" },
-              portrait(),
+              portrait(st2),
               h(
                 "div",
                 { class: "idr" },
@@ -9054,6 +9239,159 @@ var index_default = defineExtension({
           h("button", keyed("closeshade", { class: "handle", type: "button", "aria-label": COPY.closeShade, title: COPY.closeShade, onclick: back }), h("i", {}))
         )];
       };
+      const pickPhoto = async () => {
+        if (!sid) return;
+        let files = [];
+        try {
+          files = await mu.files.open({ accept: [...PHOTO_TYPES] });
+        } catch {
+          return;
+        }
+        const f = files[0];
+        if (!f) return;
+        if (folded) setFold(false);
+        const bad = (error) => {
+          if (top()?.kind !== "photo") push({ kind: "photo", img: null, crop: { z: 1, x: 0, y: 0 }, busy: false, error, sent: "" });
+        };
+        if (!isPhotoType(f.type)) {
+          bad(COPY.photoNotPicture);
+          return;
+        }
+        if (f.size > PHOTO.maxFileBytes) {
+          bad(COPY.photoTooLarge);
+          return;
+        }
+        const img = await loadImage(f);
+        if (!img) {
+          bad(COPY.photoNotPicture);
+          return;
+        }
+        const v = top();
+        if (v?.kind === "photo") views.pop();
+        push({ kind: "photo", img, crop: { z: 1, x: 0, y: 0 }, busy: false, error: "", sent: "" });
+      };
+      let photoWait = null;
+      const usePhoto = (v) => {
+        if (!sid || v.busy || !v.img) return;
+        const data = renderCrop(v.img, v.crop, root.ownerDocument);
+        if (!data) {
+          v.error = COPY.photoTooLarge;
+          draw2();
+          return;
+        }
+        v.busy = true;
+        v.error = "";
+        v.sent = data;
+        draw2();
+        void send(sid, "Wristpad.PhotoSet", { data });
+        if (photoWait) clearTimeout(photoWait);
+        photoWait = setTimeout(() => {
+          photoWait = null;
+          if (top() === v && v.busy) {
+            v.busy = false;
+            v.error = COPY.photoNoAnswer;
+            draw2();
+          }
+        }, PHOTO_WAIT_MS);
+      };
+      const renderPhoto = (st2, v) => {
+        const head5 = appHead(COPY.photoTitle, "camera");
+        if (!v.img) return [statusBar(st2), head5, h(
+          "div",
+          { class: "body" },
+          h("div", { class: "state", role: "status", "data-testid": "wp-photo-error" }, h("span", { class: "why" }, v.error)),
+          h("div", { class: "btns photo-btns" }, h("button", keyed("ph-cancel", { class: "pill ghost", type: "button", "data-testid": "wp-photo-cancel", onclick: back }), COPY.cancel))
+        )];
+        const W2 = v.img.naturalWidth, H2 = v.img.naturalHeight;
+        const pic = h("img", { class: "src", src: v.img.src, alt: "", draggable: "false" });
+        const place = () => {
+          v.crop = clampCrop(v.crop, W2, H2);
+          const sz = coverSize(W2, H2, PHOTO.frameW, PHOTO.frameH, v.crop.z);
+          pic.style.width = `${sz.w}px`;
+          pic.style.height = `${sz.h}px`;
+          pic.style.left = `${(PHOTO.frameW - sz.w) / 2 + v.crop.x}px`;
+          pic.style.top = `${(PHOTO.frameH - sz.h) / 2 + v.crop.y}px`;
+        };
+        place();
+        const pts = /* @__PURE__ */ new Map();
+        let pinch = null;
+        const frame = h("div", {
+          class: "photo-frame",
+          "data-testid": "wp-photo-frame",
+          tabindex: "0",
+          role: "img",
+          "aria-label": COPY.photoHint,
+          "data-k": "ph-frame",
+          onpointerdown: (e) => {
+            if (v.busy) return;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pts.size === 2) {
+              const [a, b] = [...pts.values()];
+              pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: v.crop.z };
+            }
+            e.preventDefault();
+          },
+          onpointermove: (e) => {
+            const was2 = pts.get(e.pointerId);
+            if (!was2 || v.busy) return;
+            pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pts.size >= 2 && pinch) {
+              const [a, b] = [...pts.values()];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              v.crop = zoomAt(v.crop, pinch.z * d / pinch.d, 0, 0, W2, H2);
+            } else v.crop = { ...v.crop, x: v.crop.x + e.clientX - was2.x, y: v.crop.y + e.clientY - was2.y };
+            place();
+          },
+          onpointerup: (e) => {
+            pts.delete(e.pointerId);
+            if (pts.size < 2) pinch = null;
+          },
+          onpointercancel: (e) => {
+            pts.delete(e.pointerId);
+            if (pts.size < 2) pinch = null;
+          },
+          onwheel: (e) => {
+            if (v.busy) return;
+            e.preventDefault();
+            const r = frame.getBoundingClientRect();
+            const k = r.width ? PHOTO.frameW / r.width : 1;
+            v.crop = zoomAt(v.crop, v.crop.z * Math.exp(-e.deltaY * 15e-4), (e.clientX - r.left) * k - PHOTO.frameW / 2, (e.clientY - r.top) * k - PHOTO.frameH / 2, W2, H2);
+            place();
+          },
+          onkeydown: (e) => {
+            const step = e.shiftKey ? 24 : 6;
+            const moves = {
+              ArrowLeft: () => ({ ...v.crop, x: v.crop.x - step }),
+              ArrowRight: () => ({ ...v.crop, x: v.crop.x + step }),
+              ArrowUp: () => ({ ...v.crop, y: v.crop.y - step }),
+              ArrowDown: () => ({ ...v.crop, y: v.crop.y + step }),
+              "+": () => zoomAt(v.crop, v.crop.z * 1.15, 0, 0, W2, H2),
+              "=": () => zoomAt(v.crop, v.crop.z * 1.15, 0, 0, W2, H2),
+              "-": () => zoomAt(v.crop, v.crop.z / 1.15, 0, 0, W2, H2)
+            };
+            const m = moves[e.key];
+            if (m && !v.busy) {
+              e.preventDefault();
+              v.crop = m();
+              place();
+            }
+          }
+        }, pic, h("i", { class: "guide", "aria-hidden": "true" }));
+        return [statusBar(st2), head5, h(
+          "div",
+          { class: "body photo", "data-testid": "wp-photo" },
+          h("p", { class: "fine" }, COPY.photoHint),
+          frame,
+          v.error ? h("p", { class: "fine err", role: "status", "data-testid": "wp-photo-msg" }, v.error) : null,
+          h(
+            "div",
+            { class: "btns photo-btns" },
+            h("button", keyed("ph-use", { class: "pill", type: "button", "data-testid": "wp-photo-use", disabled: v.busy ? true : null, "aria-busy": v.busy ? "true" : null, onclick: () => usePhoto(v) }), v.busy ? COPY.photoSending : COPY.photoUse),
+            h("button", keyed("ph-cancel", { class: "pill ghost", type: "button", "data-testid": "wp-photo-cancel", disabled: v.busy ? true : null, onclick: back }), COPY.cancel)
+          )
+        )];
+      };
       const kit = {
         h,
         icon,
@@ -9090,7 +9428,7 @@ var index_default = defineExtension({
             h("span", { "data-clock": "hm" }, t === null ? "--:--" : hhmm(t)),
             signal(st2.carrier.state)
           ),
-          h("button", keyed("mport", { class: "mport", type: "button", "aria-label": `${nameOf(st2)}. ${COPY.fold}`, title: nameOf(st2), onclick: () => setFold(false) }), silhouette()),
+          h("button", keyed("mport", { class: "mport", type: "button", "aria-label": `${nameOf(st2)}. ${COPY.fold}`, title: nameOf(st2), onclick: () => setFold(false) }), photoFace(st2)),
           h("i", { class: "rule", "aria-hidden": "true" }),
           ...tilesOf(st2.apps).map((a) => {
             const label2 = [a.title, tileState(a), a.badge ? COPY.badge(a.badge) : "", a.why].filter(Boolean).join(". ");
@@ -9121,7 +9459,7 @@ var index_default = defineExtension({
           out = stateScreen(COPY.noPad, st2.error, "wp-nopad", carried);
         } else {
           const v = top();
-          out = !v || v.kind === "home" ? renderHome2(st2) : v.kind === "shade" ? renderShade(st2) : v.kind === "device" ? renderDevice(st2) : v.kind === "bank" ? renderBank(st2, v) : v.kind === "messages" ? renderMessages(st2, v) : v.kind === "app" ? renderApp(v) : renderMessage(st2, v);
+          out = !v || v.kind === "home" ? renderHome2(st2) : v.kind === "shade" ? renderShade(st2) : v.kind === "device" ? renderDevice(st2) : v.kind === "bank" ? renderBank(st2, v) : v.kind === "messages" ? renderMessages(st2, v) : v.kind === "app" ? renderApp(v) : v.kind === "photo" ? renderPhoto(st2, v) : renderMessage(st2, v);
         }
         put(scr, ...out);
         renderRail(st2);
@@ -9152,6 +9490,7 @@ var index_default = defineExtension({
       const clock = setInterval(tick, 1e3);
       clock.unref?.();
       const answer = {
+        photo: () => draw2(),
         app: (pkg, data) => {
           for (const m of liveModules()) if (m.receive && m.inbound?.some((p) => p.toLowerCase() === pkg.toLowerCase())) {
             try {
@@ -9182,6 +9521,28 @@ var index_default = defineExtension({
           if (!r.ok && waiting2 && v && "error" in v) {
             v.error = r.text;
             draw2();
+            return;
+          }
+          if (r.action === "photoset") {
+            if (photoWait) {
+              clearTimeout(photoWait);
+              photoWait = null;
+            }
+            const pv = [...views].reverse().find((x) => x.kind === "photo");
+            if (pv) {
+              pv.busy = false;
+              if (r.ok && r.photo && pv.sent) photos.put(r.photo, pv.sent);
+              if (r.ok) {
+                views.splice(views.indexOf(pv), 1);
+                saveScreen();
+                draw2(true);
+              } else {
+                pv.error = r.text;
+                draw2();
+              }
+              return;
+            }
+            if (r.text) lcdToast(COPY.photoTitle, r.text, "spacebook");
             return;
           }
           const owner = liveModules().find((m) => m.actions?.includes(r.action));
@@ -9261,6 +9622,7 @@ var index_default = defineExtension({
       set?.add(answer);
       return () => {
         clearInterval(clock);
+        if (photoWait) clearTimeout(photoWait);
         for (const t of pendingOpen.values()) clearTimeout(t);
         pendingOpen.clear();
         if (sizeTimer) clearTimeout(sizeTimer);
@@ -9348,6 +9710,10 @@ var index_default = defineExtension({
     const onApp = (sid, pkg, data) => {
       for (const a of answersOf(sid)) a.app(pkg, data);
     };
+    const onPhoto = (_sid, data) => {
+      const d = data && typeof data === "object" ? data : {};
+      if (photos.put(typeof d.token === "string" ? d.token : "", typeof d.data === "string" ? d.data : "")) for (const set of answers.values()) for (const a of set) a.photo();
+    };
     ctx.subscriptions.push(mu.sessions.each((s) => {
       const touched = { v: false };
       waits4.set(s.id, { timer: null, step: 0, redeclared: 0 });
@@ -9366,6 +9732,7 @@ var index_default = defineExtension({
         mu.gmcp.on("Wristpad.Bank", (d, m) => onBank(s.id, d, !!m.replay), { sid: s.id }),
         mu.gmcp.on("Wristpad.Mail", (d) => onMail(s.id, d), { sid: s.id }),
         mu.gmcp.on("Wristpad.Message", (d, m) => onMessage(s.id, d, !!m.replay), { sid: s.id }),
+        mu.gmcp.on("Wristpad.Photo", (d) => onPhoto(s.id, d), { sid: s.id }),
         ...[...new Set(liveModules().flatMap((m) => m.inbound ?? []))].map((pkg) => mu.gmcp.on(pkg, (d, m) => {
           if (!m.replay) onApp(s.id, pkg, d);
         }, { sid: s.id }))
@@ -9388,7 +9755,7 @@ var index_default = defineExtension({
     });
     if (demoWanted()) {
       const touched = { v: false };
-      demo = startDemo({ app: (pkg, d) => onApp("wpdemo", pkg, d), status: (d) => onStatus("wpdemo", d, false, touched), note: (d) => onNote("wpdemo", d, false), result: (d) => onResult5("wpdemo", d, false), bank: (d) => onBank("wpdemo", d, false), mail: (d) => onMail("wpdemo", d), message: (d) => onMessage("wpdemo", d, false) });
+      demo = startDemo({ photo: (d) => onPhoto("wpdemo", d), app: (pkg, d) => onApp("wpdemo", pkg, d), status: (d) => onStatus("wpdemo", d, false, touched), note: (d) => onNote("wpdemo", d, false), result: (d) => onResult5("wpdemo", d, false), bank: (d) => onBank("wpdemo", d, false), mail: (d) => onMail("wpdemo", d), message: (d) => onMessage("wpdemo", d, false) });
       ctx.subscriptions.push(demo.stop);
       setTimeout(() => {
         try {

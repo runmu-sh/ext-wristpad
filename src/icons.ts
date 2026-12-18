@@ -27,6 +27,7 @@ const ICONS: Record<string, Shape[]> = {
   bell: [P('M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4')],
   light: [P('M9 3h6l-1 6h-4zM10 9h4v12h-4z')],
   list: [P('M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01')],
+  camera: [P('M4 8h3l2-3h6l2 3h3v11H4z'), ['circle', { cx: '12', cy: '13', r: '3.5' }]],
   lock: [['rect', { x: '5', y: '11', width: '14', height: '10' }], P('M8 11V7a4 4 0 0 1 8 0v4')],
 };
 

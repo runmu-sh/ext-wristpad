@@ -32,7 +32,8 @@ export interface WristpadStatus {
   available: boolean;
   error: string;
   pad: WristpadPad | null;
-  account: { handle: string; id: string; mine: boolean };
+  /** photo: the token of your Spacebook photo ('' none; only on your own pad), fetched with Wristpad.PhotoGet. */
+  account: { handle: string; id: string; mine: boolean; photo: string };
   carrier: { state: CarrierState; where: string; synced: number; held: number };
   storage: { free: number; total: number } | null;
   compute: { used: number; total: number } | null;
@@ -55,6 +56,8 @@ export interface WristpadResult {
   app: string;
   /** Light: the light's state afterwards, when the game says. */
   on?: boolean;
+  /** PhotoSet: the new photo's token. */
+  photo?: string;
 }
 export interface WristpadBank {
   accounts: Array<{ number: string; label: string; balance: string; primary: boolean }>;
@@ -78,6 +81,8 @@ export type WristpadView =
   | { kind: 'bank'; data: WristpadBank | null; error: string }
   | { kind: 'messages'; error: string }
   | { kind: 'message'; n: number; data: WristpadMessage | null; error: string }
+  /** Framing a picked picture for your Spacebook photo (src/photo.ts). */
+  | { kind: 'photo'; img: HTMLImageElement | null; crop: import('./photo').Crop; busy: boolean; error: string; sent: string }
   /** A screen of an app module (src/apps/<key>.ts). */
   | import('./apps/types').AppView;
 

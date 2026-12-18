@@ -199,6 +199,20 @@ const LAYOUT = `
 .wp .idc{display:flex;gap:12px;align-items:stretch;flex:none}
 .wp .portrait{position:relative;width:104px;height:120px;flex:none;overflow:hidden;border:1px solid var(--wp-dim);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--wp-lcd) 10%,transparent) 0 2px,transparent 2px 4px)}
 .wp .portrait .sil{position:absolute;inset:0;width:100%;height:100%;display:block;fill:var(--wp-faint);opacity:.75}
+.wp button.portrait{padding:0;display:block;cursor:pointer}
+.wp button.portrait:hover,.wp button.portrait:focus-visible{border-color:var(--wp-lcd)}
+.wp .portrait .ph,.wp .mstrip .mport .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.35) saturate(.8) contrast(1.05)}
+.wp .mstrip .mport{position:relative}
+.wp .portrait .edit{position:absolute;right:3px;bottom:3px;width:24px;height:24px;display:grid;place-items:center;color:var(--wp-lcd-hi);background:color-mix(in srgb,var(--wp-lcd-bg2) 85%,transparent);border:1px solid var(--wp-dim);opacity:.85}
+.wp .portrait .edit .ic{width:15px;height:15px}
+.wp .body.photo{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px}
+.wp .photo-frame{position:relative;width:208px;height:240px;flex:none;overflow:hidden;touch-action:none;cursor:grab;border:1px solid var(--wp-lcd);background:#000;user-select:none}
+.wp .photo-frame:active{cursor:grabbing}
+.wp .photo-frame:focus-visible{outline:2px solid var(--wp-lcd-hi);outline-offset:2px}
+.wp .photo-frame .src{position:absolute;max-width:none;pointer-events:none;user-select:none}
+.wp .photo-frame .guide{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--wp-lcd) 40%,transparent);background:linear-gradient(var(--wp-faint),var(--wp-faint)) 33.3% 0/1px 100% no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 66.6% 0/1px 100% no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 0 33.3%/100% 1px no-repeat,linear-gradient(var(--wp-faint),var(--wp-faint)) 0 66.6%/100% 1px no-repeat;opacity:.5}
+.wp .photo-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.wp .fine.err{color:var(--wp-lcd-hi)}
 .wp .portrait .tag{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:2px 0;color:var(--wp-faint);background:var(--wp-lcd-bg2)}
 .wp .idr{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .wp .idr .nm{display:block;font-size:24px;line-height:1;color:var(--wp-lcd-hi);text-transform:uppercase;letter-spacing:.08em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

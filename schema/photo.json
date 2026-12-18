@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.Photo: the answer to Wristpad.PhotoGet. token and data are '' when there is no photo or it may not be seen (only themself, buddies, or everyone when the profile is public).",
+  "type": "object",
+  "required": ["token", "data"],
+  "properties": {
+    "key": { "type": "string" },
+    "token": { "type": "string" },
+    "data": { "type": "string" }
+  }
+}

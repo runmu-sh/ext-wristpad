@@ -13,16 +13,17 @@ import { ROOT, win, loadSource, createHost, validate, M, F, FIXTURES, NOTE, BANK
 test('manifest: id, activation, the Wristpad 1 package with a schema for every CONTRACT message', () => {
   const m = PKG.muclient;
   assert.equal(PKG.name, '@runmu.sh/ext-wristpad');
-  assert.equal(PKG.version, '0.2.0');
+  assert.equal(PKG.version, '0.2.1');
   assert.equal(m.id, 'wristpad');
   assert.equal(m.displayName, 'Torchship Wristpad Companion');
   assert.deepEqual(m.activation, ['onGmcp:Wristpad']);
-  assert.deepEqual(m.capabilities, ['send-commands']);
+  assert.deepEqual(m.capabilities, ['send-commands', 'files']);
   assert.equal(m.publisher, 'bitmuse');
   assert.deepEqual(m.contributes.storage.world, ['fold', 'screen']);
   assert.equal(m.contributes.gmcp[0].package, 'Wristpad 1');
   const want = { 'Wristpad.Status': 'in', 'Wristpad.Note': 'in', 'Wristpad.Result': 'in', 'Wristpad.Bank': 'in', 'Wristpad.Mail': 'in', 'Wristpad.Message': 'in',
-    'Wristpad.Get': 'out', 'Wristpad.Light': 'out', 'Wristpad.Run': 'out', 'Wristpad.Stop': 'out', 'Wristpad.Open': 'out', 'Wristpad.Read': 'out' };
+    'Wristpad.Get': 'out', 'Wristpad.Light': 'out', 'Wristpad.Run': 'out', 'Wristpad.Stop': 'out', 'Wristpad.Open': 'out', 'Wristpad.Read': 'out',
+    'Wristpad.PhotoSet': 'out', 'Wristpad.PhotoGet': 'out', 'Wristpad.Photo': 'in' };
   // Each app's own messages (src/apps/<key>.messages.json), merged in by the build: run `npm run build` after adding one.
   for (const f of readdirSync(join(ROOT, 'src', 'apps')).filter((f) => f.endsWith('.messages.json')))
     for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(ROOT, 'src', 'apps', f), 'utf8')))) { assert.equal(want[k], undefined, `${k} twice`); want[k] = v.dir; }
@@ -44,6 +45,14 @@ test('schemas: every fixture validates, and broken payloads do not', () => {
   assert.equal(validate(schemaOf('Wristpad.Light'), {}), null);
   for (const k of ['Wristpad.Run', 'Wristpad.Stop', 'Wristpad.Open']) assert.equal(validate(schemaOf(k), { app: 'gigs' }), null);
   assert.equal(validate(schemaOf('Wristpad.Read'), { n: 2 }), null);
+  assert.equal(validate(schemaOf('Wristpad.PhotoSet'), { data: 'data:image/jpeg;base64,/9j/' }), null);
+  assert.ok(validate(schemaOf('Wristpad.PhotoSet'), {}));
+  assert.equal(validate(schemaOf('Wristpad.PhotoGet'), {}), null);
+  assert.equal(validate(schemaOf('Wristpad.PhotoGet'), { key: 'k1' }), null);
+  assert.equal(validate(schemaOf('Wristpad.Photo'), { key: '', token: 'ab12', data: 'data:image/png;base64,AA==' }), null);
+  assert.ok(validate(schemaOf('Wristpad.Photo'), { key: '' }));
+  assert.equal(validate(schemaOf('Wristpad.Result'), { action: 'photoset', ok: true, text: '', photo: 'ab12' }), null);
+  assert.equal(validate(schemaOf('Wristpad.Status'), { ...FIXTURES.pro, account: { ...FIXTURES.pro.account, photo: 'ab12' } }), null);
   assert.ok(validate(schemaOf('Wristpad.Status'), { pad: {} }));
   assert.ok(validate(schemaOf('Wristpad.Status'), { ...FIXTURES.pro, carrier: { state: 'sideways' } }));
   assert.ok(validate(schemaOf('Wristpad.Read'), { n: 'one' }));

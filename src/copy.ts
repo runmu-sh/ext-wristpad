@@ -53,6 +53,17 @@ export const COPY = {
   handle: 'Handle',
   idLabel: 'ID',
   portrait: 'Portrait',
+  // your Spacebook photo (the ID card's portrait on your own pad)
+  changePhoto: 'Change your photo',
+  photoTitle: 'Profile photo',
+  photoHint: 'Drag to frame your face. Pinch or scroll to zoom.',
+  photoUse: 'Use photo',
+  photoSending: 'Sending',
+  cancel: 'Cancel',
+  /** (game) the same words the game uses when it refuses one. */
+  photoNotPicture: "That file isn't a picture your pad can read.",
+  photoTooLarge: 'That picture is too large.',
+  photoNoAnswer: "Nothing changed here. Check the main window for the game's answer.",
   latest: 'Latest',
   newCount: (n: number) => `${n} new`,
   nothingNew: 'Nothing new.',

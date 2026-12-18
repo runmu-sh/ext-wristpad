@@ -20,7 +20,9 @@ A [μClient](https://runmu.sh) extension for [Torchship](https://torchship.org):
 
 ## GMCP
 
-Package `Wristpad 1` (schemas in `schema/`). In: `Wristpad.Status`, `Wristpad.Note`, `Wristpad.Result`, `Wristpad.Bank`, `Wristpad.Mail`, `Wristpad.Message`. Out: `Wristpad.Get`, `Wristpad.Light {on?}`, `Wristpad.Run|Stop|Open {app}`, `Wristpad.Bank {}`, `Wristpad.Mail {}`, `Wristpad.Read {n}`.
+Package `Wristpad 1` (schemas in `schema/`). In: `Wristpad.Status`, `Wristpad.Note`, `Wristpad.Result`, `Wristpad.Bank`, `Wristpad.Mail`, `Wristpad.Message`, `Wristpad.Photo {key, token, data}`. Out: `Wristpad.Get`, `Wristpad.Light {on?}`, `Wristpad.Run|Stop|Open {app}`, `Wristpad.Bank {}`, `Wristpad.Mail {}`, `Wristpad.Read {n}`, `Wristpad.PhotoSet {data}`, `Wristpad.PhotoGet {key?}`.
+
+Photos: `Status.account.photo` and each Spacebook card's `photo` are a token ('' none). The panel fetches a picture once per token with `PhotoGet` and keeps it; the game decides who may see one (themself, buddies, or everyone when the profile is public). `PhotoSet` sends a JPEG of 208×240 under 22,000 characters; the game answers `Wristpad.Result {action: photoset, ok, text, photo}`. Needs the `files` capability for the picker.
 
 ## API
 

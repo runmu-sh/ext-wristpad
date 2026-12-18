@@ -50,6 +50,10 @@ export interface AppCtx {
   notes(): Array<{ kind: string; text: string; when: number }>;
   /** Steady (no motion): skip cursors, blinks and slides. */
   steady(): boolean;
+  /** A Spacebook photo by its token (a card's `photo`), as a data URL once fetched, or null (asked for, once; the panel redraws when it comes). `key` is the person's Spacebook key ('' for yourself). */
+  photo(key: string, token: string): string | null;
+  /** Open your own Spacebook photo screen: pick a picture and frame it (your own pad only). */
+  pickPhoto(): void;
   /** Open another extension's panel when installed (Spacebook, Mesh). Resolves false when it is not. */
   openPanel(id: string): Promise<boolean>;
 }

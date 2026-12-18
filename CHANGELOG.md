@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- **Your Spacebook photo.** On your own pad, tap the portrait on the ID card (or your face in Spacebook) to pick a picture, drag and zoom to frame it, and Use photo. It shows on your pad, and to everyone who can see your Spacebook profile: buddies, or everyone when it is public.
+- Spacebook shows the photos of the people you can see instead of their initials.
+- GMCP `Wristpad 1` gains `Wristpad.PhotoSet`, `Wristpad.PhotoGet` and `Wristpad.Photo`; `Status.account.photo`, card `photo` and `Result.photo` are new fields. The extension asks for the `files` capability.
+
 ## 0.2.0
 
 - **Every program on the pad has its own screen.** Tapping a tile now opens the app on the wristpad, drawn from GMCP, instead of only typing its command:

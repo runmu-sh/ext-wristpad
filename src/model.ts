@@ -116,7 +116,7 @@ export function statusOf(data: unknown): WristpadStatus | null {
     available: data.available,
     error: str(data.error),
     pad: data.available ? pad : pad && pad.label ? pad : null,
-    account: { handle: str(acc.handle), id: str(acc.id), mine: bool(acc.mine, true) },
+    account: { handle: str(acc.handle), id: str(acc.id), mine: bool(acc.mine, true), photo: str(acc.photo).trim() },
     carrier: { state: oneOf(car.state, CARRIERS, 'nosignal'), where: str(car.where), synced: num(car.synced), held: int(car.held) },
     storage: sto ? { free: int(sto.free), total: int(sto.total) } : null,
     compute: cmp ? { used: int(cmp.used), total: int(cmp.total) } : null,
@@ -163,6 +163,7 @@ export function resultOf(data: unknown): WristpadResult | null {
   if (!isObj(data) || typeof data.ok !== 'boolean') return null;
   const out: WristpadResult = { action: str(data.action).toLowerCase(), ok: data.ok, text: clean(data.text), app: str(data.app).trim().toLowerCase() };
   if (typeof data.on === 'boolean') out.on = data.on;
+  if (typeof data.photo === 'string') out.photo = data.photo.trim();
   return out;
 }
 

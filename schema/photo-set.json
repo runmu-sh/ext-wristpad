@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.PhotoSet: a new Spacebook photo, cropped and shrunk by the panel. The game checks the bytes and the size, then answers Wristpad.Result {action: photoset, ok, text, photo}.",
+  "type": "object",
+  "required": ["data"],
+  "properties": {
+    "data": { "type": "string", "pattern": "^data:image/(jpeg|png|webp);base64,", "maxLength": 24000 }
+  }
+}
