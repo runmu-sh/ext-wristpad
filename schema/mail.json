@@ -1,0 +1,44 @@
+{
+  "$comment": "Wristpad.Mail (in): the stored messages, numbered as the pad's own message commands. The outbound Wristpad.Mail {} request has no body.",
+  "type": "object",
+  "required": [
+    "rows"
+  ],
+  "properties": {
+    "stored": {
+      "type": "integer"
+    },
+    "unread": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "n"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "when": {
+            "type": "number"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "unread": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.Light: switch the pad's light; toggles when on is omitted.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "on": {
+      "type": "boolean"
+    }
+  }
+}

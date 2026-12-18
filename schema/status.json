@@ -1,0 +1,295 @@
+{
+  "$comment": "Wristpad.Status: the whole pad, every time (CONTRACT.md). With available:false most keys may be absent.",
+  "type": "object",
+  "required": [
+    "available"
+  ],
+  "properties": {
+    "available": {
+      "type": "boolean"
+    },
+    "error": {
+      "type": "string"
+    },
+    "pad": {
+      "type": "object",
+      "required": [
+        "label",
+        "family"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "refurbished",
+            "pro",
+            "slimline",
+            "rugged",
+            "courier",
+            "milspec",
+            "cyberpad"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "worn",
+            "implant",
+            "carried",
+            "held"
+          ]
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "good",
+            "worn",
+            "damaged",
+            "critical",
+            "wrecked"
+          ]
+        },
+        "ports": {
+          "type": "integer"
+        },
+        "ports_used": {
+          "type": "integer"
+        },
+        "ports_sealed": {
+          "type": "integer"
+        },
+        "encryption": {
+          "type": "integer"
+        },
+        "console": {
+          "type": "string",
+          "enum": [
+            "open",
+            "booting",
+            "closed"
+          ]
+        }
+      }
+    },
+    "account": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "mine": {
+          "type": "boolean"
+        }
+      }
+    },
+    "carrier": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "linked",
+            "black",
+            "nosignal"
+          ]
+        },
+        "where": {
+          "type": "string",
+          "enum": [
+            "station",
+            "colony",
+            "docked",
+            "local",
+            ""
+          ]
+        },
+        "synced": {
+          "type": "number"
+        },
+        "held": {
+          "type": "integer"
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "free": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
+    },
+    "compute": {
+      "type": "object",
+      "properties": {
+        "used": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        }
+      }
+    },
+    "light": {
+      "type": "object",
+      "properties": {
+        "fitted": {
+          "type": "boolean"
+        },
+        "on": {
+          "type": "boolean"
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/app"
+      }
+    },
+    "bank": {
+      "type": "object",
+      "required": [
+        "balance"
+      ],
+      "properties": {
+        "balance": {
+          "type": "string"
+        }
+      }
+    },
+    "latest": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/latest"
+      }
+    },
+    "pads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "required": [
+        "ic",
+        "real"
+      ],
+      "properties": {
+        "ic": {
+          "type": "number"
+        },
+        "real": {
+          "type": "number"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "app": {
+      "type": "object",
+      "required": [
+        "key",
+        "title",
+        "state"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "running",
+            "stopped",
+            "blocked",
+            "nomodule"
+          ]
+        },
+        "why": {
+          "type": "string"
+        },
+        "badge": {
+          "type": "integer"
+        }
+      }
+    },
+    "latest": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "app": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "when": {
+          "type": "number"
+        },
+        "read": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

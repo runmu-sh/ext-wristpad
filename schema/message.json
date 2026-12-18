@@ -1,0 +1,27 @@
+{
+  "$comment": "Wristpad.Message: one message, the answer to Wristpad.Read (it is marked read).",
+  "type": "object",
+  "required": [
+    "n"
+  ],
+  "properties": {
+    "n": {
+      "type": "integer"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "from": {
+      "type": "string"
+    },
+    "when": {
+      "type": "number"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "name": "@runmu.sh/ext-wristpad",
+  "version": "0.1.0",
+  "description": "The Torchship wristpad as a companion panel: your pad's case, screen and apps drawn from GMCP Wristpad, with the clock, carrier, storage, notes, BankCorp and Messages, a light switch, and one-tap launches of the pad's programs. It folds to a narrow rail.",
+  "keywords": [
+    "wristpad",
+    "torchship",
+    "gmcp",
+    "panel",
+    "pda"
+  ],
+  "license": "MIT",
+  "homepage": "https://runmu.sh/marketplace/x/wristpad",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/runmu-sh/ext-wristpad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/runmu-sh/ext-wristpad/issues"
+  },
+  "type": "module",
+  "exports": "./dist/index.js",
+  "types": "./src/types.ts",
+  "files": [
+    "dist",
+    "schema",
+    "src/types.ts",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/build.mjs --check",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@muclient/sdk": "npm:@runmu.sh/sdk@^1.16.0",
+    "@runmu.sh/dev": "^0.5.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^20.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "muclient": {
+    "id": "wristpad",
+    "api": "^1.16",
+    "source": "src/index.ts",
+    "displayName": "Torchship Wristpad Companion",
+    "description": "The Torchship wristpad as a companion panel: your pad's case, screen and apps drawn from GMCP Wristpad, with the clock, carrier, storage, notes, BankCorp and Messages, a light switch, and one-tap launches of the pad's programs. It folds to a narrow rail.",
+    "categories": [
+      "interface",
+      "information"
+    ],
+    "activation": [
+      "onGmcp:Wristpad"
+    ],
+    "contributes": {
+      "panels": [
+        {
+          "id": "wristpad",
+          "title": "Wristpad",
+          "order": 38,
+          "defaultPosition": "right-top",
+          "singleton": true
+        }
+      ],
+      "gmcp": [
+        {
+          "package": "Wristpad 1",
+          "messages": {
+            "Wristpad.Status": {
+              "dir": "in",
+              "schema": "schema/status.json"
+            },
+            "Wristpad.Note": {
+              "dir": "in",
+              "schema": "schema/note.json"
+            },
+            "Wristpad.Result": {
+              "dir": "in",
+              "schema": "schema/result.json"
+            },
+            "Wristpad.Bank": {
+              "dir": "in",
+              "schema": "schema/bank.json"
+            },
+            "Wristpad.Mail": {
+              "dir": "in",
+              "schema": "schema/mail.json"
+            },
+            "Wristpad.Message": {
+              "dir": "in",
+              "schema": "schema/message.json"
+            },
+            "Wristpad.Get": {
+              "dir": "out",
+              "schema": "schema/empty.json"
+            },
+            "Wristpad.Light": {
+              "dir": "out",
+              "schema": "schema/light.json"
+            },
+            "Wristpad.Run": {
+              "dir": "out",
+              "schema": "schema/app.json"
+            },
+            "Wristpad.Stop": {
+              "dir": "out",
+              "schema": "schema/app.json"
+            },
+            "Wristpad.Open": {
+              "dir": "out",
+              "schema": "schema/app.json"
+            },
+            "Wristpad.Read": {
+              "dir": "out",
+              "schema": "schema/read.json"
+            }
+          }
+        }
+      ],
+      "storage": {
+        "world": [
+          "fold",
+          "screen"
+        ]
+      }
+    },
+    "capabilities": [
+      "send-commands"
+    ],
+    "publisher": "bitmuse"
+  }
+}

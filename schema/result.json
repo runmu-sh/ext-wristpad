@@ -1,0 +1,19 @@
+{
+  "$comment": "Wristpad.Result: the answer to an action, in the game's own words.",
+  "type": "object",
+  "required": [
+    "action",
+    "ok"
+  ],
+  "properties": {
+    "action": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$comment": "Wristpad.Note: a live event from the pad (ignored on replay). kind: mail, text, notice, pm, sync, gig, storage, light.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "app": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    },
+    "when": {
+      "type": "number"
+    }
+  }
+}

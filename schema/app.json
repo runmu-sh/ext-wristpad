@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.Run / Wristpad.Stop / Wristpad.Open: an app key from Wristpad.Status apps[].key.",
+  "type": "object",
+  "required": [
+    "app"
+  ],
+  "properties": {
+    "app": {
+      "type": "string"
+    }
+  }
+}

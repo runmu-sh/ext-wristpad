@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.Read: read message n (from Wristpad.Mail rows[].n).",
+  "type": "object",
+  "required": [
+    "n"
+  ],
+  "properties": {
+    "n": {
+      "type": "integer"
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "$comment": "Wristpad.Get: no body.",
+  "type": "object",
+  "properties": {}
+}

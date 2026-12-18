@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0
+
+- First release. The wristpad you wear on Torchship, drawn as hardware: a chamfered case in the pad's own shell (yellowed polymer, gunmetal, rugged orange, olive drab, courier black, bare cyberpad glass), an LED storage meter, a light switch when a flashlight is fitted, the port row with plugged, open and epoxied sockets, a serial plate (model, Enc rating, account ID) and Back / Home / Alerts keys.
+- The LCD: a seven-segment clock that ticks in game time, running programs and signal in the status bar, an ID card (your name, or "Borrowed pad"), the carrier line, the latest notes, and the 3×3 grid of programs with badges and blocked / no-module states. A pull-down shade of notifications; new notes toast on the screen.
+- Screens: Device (model, condition, encryption, ports, storage, compute, modules, carrier, programs with Run / Stop, other pads), BankCorp (balances and statement, read-only), Messages (the list, then reading one). Spacebook and Mesh open their own panels when those extensions are installed; every other program opens on the pad.
+- The caution latch folds the pad to a 72px rail (portrait, programs, badges) with notes in a flyout beside it. The fold and the screen are kept per world.
+- Wear follows the pad (refurbished and damaged pads look salvaged); settings Backlight (pad / amber / green / ice), Reduce flicker, Show wear and Alerts. Reduce motion, Calm and Reduce flicker stop every flicker, blink, boot flash and slide.
+- On μClient hosts with `mu.panels.size` (SDK 1.17) the pad is a bare column left of the terminal that folds by resizing; on older hosts it is a framed panel with the fold drawn inside.
+- GMCP `Wristpad 1`: in `Wristpad.Status`, `Note`, `Result`, `Bank`, `Mail`, `Message`; out `Wristpad.Get`, `Light`, `Run`, `Stop`, `Open`, `Bank`, `Mail`, `Read`, each with a schema.
+- `ctx.api('wristpad')`: `status(sid?)`, `refresh(sid?)`.

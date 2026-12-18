@@ -1,0 +1,55 @@
+{
+  "$comment": "Wristpad.Bank (in): accounts and the primary account's last statement rows, newest first. The outbound Wristpad.Bank {} request has no body; a manifest message has one dir, so this declares the answer.",
+  "type": "object",
+  "required": [
+    "accounts"
+  ],
+  "properties": {
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "balance"
+        ],
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
