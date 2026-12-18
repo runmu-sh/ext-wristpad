@@ -1,0 +1,16 @@
+{
+  "$comment": "Wristpad.TexAdd (out): types =tex add <text> (a line at the end; empty adds a blank line). Result {action: \"texadd\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "text"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

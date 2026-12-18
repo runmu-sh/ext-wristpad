@@ -1,0 +1,42 @@
+{
+  "$comment": "Wristpad.TexFile (in): the file TexEd has open, as =tex show prints it (line n is lines[n-1]). stock: the letter that came with the pad, which costs no storage until it is changed. max: TexEd's limits.",
+  "type": "object",
+  "required": [
+    "path",
+    "lines",
+    "size",
+    "max"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "size": {
+      "type": "integer"
+    },
+    "stock": {
+      "type": "boolean"
+    },
+    "max": {
+      "type": "object",
+      "required": [
+        "chars",
+        "lines"
+      ],
+      "properties": {
+        "chars": {
+          "type": "integer"
+        },
+        "lines": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

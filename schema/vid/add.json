@@ -1,0 +1,20 @@
+{
+  "$comment": "Wristpad.VidAdd (out): types =vid add <n> <text> (a new line before frame n; n one past the end puts it last). Result {action: \"vidadd\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "n",
+    "text"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "text": {
+      "type": "string"
+    }
+  }
+}

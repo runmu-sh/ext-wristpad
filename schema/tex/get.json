@@ -1,0 +1,6 @@
+{
+  "$comment": "Wristpad.TexGet (out): ask for TexEd's file list (Wristpad.TexFiles) and the open file (Wristpad.TexFile). A read: nothing is typed; the game answers at most every 2 s. Refusal: Wristpad.Result {action: \"texget\"}.",
+  "type": "object",
+  "required": [],
+  "properties": {}
+}

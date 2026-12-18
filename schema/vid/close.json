@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.VidClose (out): types =vid close. path: the recording the panel shows (the game refuses when VidEd has another open). Result {action: \"vidclose\"}.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "path": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.VidGet (out): ask for VidEd's state (Wristpad.VidState) and, when a recording is open, one page of its frames (Wristpad.VidClip, 12 from `from`, default 1). A read: nothing is typed; the game answers at most every 2 s. Refusal: Wristpad.Result {action: \"vidget\"}.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "from": {
+      "type": "integer"
+    }
+  }
+}

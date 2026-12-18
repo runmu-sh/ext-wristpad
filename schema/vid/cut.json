@@ -1,0 +1,23 @@
+{
+  "$comment": "Wristpad.VidCut (out): types =vid cut <a>-<b> [as <file>]. Save as on the panel is a cut of every frame as a new file. Result {action: \"vidcut\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "a",
+    "b"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "a": {
+      "type": "integer"
+    },
+    "b": {
+      "type": "integer"
+    },
+    "as": {
+      "type": "string"
+    }
+  }
+}

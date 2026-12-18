@@ -1,0 +1,114 @@
+{
+  "$comment": "Wristpad.VidState (in). Running: title and tag as =vid prints them, open (the recording VidEd has open: path, frames, length mm:ss, size u, known = edits you know of; or 0) and files (the finished recordings on the drives the pad sees). Stopped: running false, why (the command's stopped words), run_why (what =run would answer now, or empty), need/used/total cu and the running programs.",
+  "type": "object",
+  "required": [
+    "running"
+  ],
+  "properties": {
+    "running": {
+      "type": "boolean"
+    },
+    "title": {
+      "type": "string"
+    },
+    "tag": {
+      "type": "string"
+    },
+    "open": {
+      "type": [
+        "integer",
+        "object"
+      ],
+      "required": [
+        "path",
+        "frames",
+        "length",
+        "size",
+        "known"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "integer"
+        },
+        "length": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "known": {
+          "type": "integer"
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "frames",
+          "length",
+          "size"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "frames": {
+            "type": "integer"
+          },
+          "length": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "open": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "why": {
+      "type": "string"
+    },
+    "run_why": {
+      "type": "string"
+    },
+    "need": {
+      "type": "integer"
+    },
+    "used": {
+      "type": "integer"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "programs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "cu"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "cu": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

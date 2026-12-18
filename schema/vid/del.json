@@ -1,0 +1,19 @@
+{
+  "$comment": "Wristpad.VidDel (out): types =vid del <a>[-<b>]. Result {action: \"viddel\"}.",
+  "type": "object",
+  "required": [
+    "path",
+    "a"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "a": {
+      "type": "integer"
+    },
+    "b": {
+      "type": "integer"
+    }
+  }
+}

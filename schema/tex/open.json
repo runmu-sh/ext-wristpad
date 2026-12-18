@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.TexOpen / Wristpad.TexNew / Wristpad.TexClose (out): types =tex edit <path>, =tex new <path> or =tex close on the pad (path: the file the panel shows, for close). Result {action: \"texopen\"|\"texnew\"|\"texclose\"}, then fresh TexFiles/TexFile.",
+  "type": "object",
+  "required": [
+    "path"
+  ],
+  "properties": {
+    "path": {
+      "type": "string"
+    }
+  }
+}

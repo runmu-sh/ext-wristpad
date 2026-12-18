@@ -1,1 +1,50 @@
-{}
+{
+  "Wristpad.VidGet": {
+    "dir": "out",
+    "schema": "schema/vid/get.json"
+  },
+  "Wristpad.VidShow": {
+    "dir": "out",
+    "schema": "schema/vid/show.json"
+  },
+  "Wristpad.VidOpen": {
+    "dir": "out",
+    "schema": "schema/vid/open.json"
+  },
+  "Wristpad.VidClose": {
+    "dir": "out",
+    "schema": "schema/vid/close.json"
+  },
+  "Wristpad.VidSet": {
+    "dir": "out",
+    "schema": "schema/vid/set.json"
+  },
+  "Wristpad.VidAdd": {
+    "dir": "out",
+    "schema": "schema/vid/add.json"
+  },
+  "Wristpad.VidDel": {
+    "dir": "out",
+    "schema": "schema/vid/del.json"
+  },
+  "Wristpad.VidCut": {
+    "dir": "out",
+    "schema": "schema/vid/cut.json"
+  },
+  "Wristpad.VidSplice": {
+    "dir": "out",
+    "schema": "schema/vid/splice.json"
+  },
+  "Wristpad.VidState": {
+    "dir": "in",
+    "schema": "schema/vid/state.json"
+  },
+  "Wristpad.VidClip": {
+    "dir": "in",
+    "schema": "schema/vid/clip.json"
+  },
+  "Wristpad.VidFrame": {
+    "dir": "in",
+    "schema": "schema/vid/frame.json"
+  }
+}
