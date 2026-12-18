@@ -1,1 +1,5 @@
-{}
+{
+  "Wristpad.GigsGet": { "dir": "out", "schema": "schema/gigs/get.json" },
+  "Wristpad.GigsList": { "dir": "in", "schema": "schema/gigs/list.json" },
+  "Wristpad.GigsAbandon": { "dir": "out", "schema": "schema/gigs/abandon.json" }
+}
