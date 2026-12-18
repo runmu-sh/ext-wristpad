@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.RadioCommand (out): the game types <line> on the pad when it is a command of the pad's Radio program (pm <name> = <words>, newfreq <name>, name <new name>, share <$key> to <who>, forget <$key>). Its reply shows in the main window.",
+  "type": "object",
+  "required": ["line"],
+  "properties": {
+    "line": { "type": "string" }
+  }
+}

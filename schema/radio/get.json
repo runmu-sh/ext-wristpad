@@ -1,0 +1,6 @@
+{
+  "$comment": "Wristpad.RadioGet (out): ask for Wristpad.RadioState. No body. The game answers at most every 2 s (a faster ask is held and answered when the 2 s are up).",
+  "type": "object",
+  "required": [],
+  "properties": {}
+}

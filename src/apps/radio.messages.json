@@ -1,1 +1,8 @@
-{}
+{
+  "Wristpad.RadioGet": { "dir": "out", "schema": "schema/radio/get.json" },
+  "Wristpad.RadioTune": { "dir": "out", "schema": "schema/radio/tune.json" },
+  "Wristpad.RadioSay": { "dir": "out", "schema": "schema/radio/say.json" },
+  "Wristpad.RadioCommand": { "dir": "out", "schema": "schema/radio/command.json" },
+  "Wristpad.RadioState": { "dir": "in", "schema": "schema/radio/state.json" },
+  "Wristpad.RadioLine": { "dir": "in", "schema": "schema/radio/line.json" }
+}
