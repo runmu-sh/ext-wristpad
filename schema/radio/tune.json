@@ -1,0 +1,9 @@
+{
+  "$comment": "Wristpad.RadioTune (out): the game types 'freq <freq>' (tune), 'freq +<freq>' (listen on a spare channel) or 'freq -<freq>' (drop) on the pad. freq is a common frequency or one of the pad's encrypted keys ($name), one word.",
+  "type": "object",
+  "required": ["freq", "mode"],
+  "properties": {
+    "freq": { "type": "string" },
+    "mode": { "type": "string", "enum": ["tune", "listen", "drop"] }
+  }
+}

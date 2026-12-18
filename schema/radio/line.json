@@ -1,0 +1,13 @@
+{
+  "$comment": "Wristpad.RadioLine (in): one live radio line exactly as this character just heard it (broken up by distance or garbled by encryption already). how: clear, faint (breaking up), garbled, static. me: their own transmission. when: epoch seconds. Shown on the Radio screen only, never as a toast or alert. Not stored.",
+  "type": "object",
+  "required": ["freq", "from", "text"],
+  "properties": {
+    "freq": { "type": "string" },
+    "from": { "type": "string" },
+    "text": { "type": "string" },
+    "how": { "type": "string", "enum": ["clear", "faint", "garbled", "static"] },
+    "me": { "type": "boolean" },
+    "when": { "type": "integer" }
+  }
+}

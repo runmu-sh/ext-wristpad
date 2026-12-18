@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.RadioSay (out): the game types 'chat <text>' on the pad: a transmission on the tuned frequency. It comes back to the panel as Wristpad.RadioLine like any other.",
+  "type": "object",
+  "required": ["text"],
+  "properties": {
+    "text": { "type": "string" }
+  }
+}

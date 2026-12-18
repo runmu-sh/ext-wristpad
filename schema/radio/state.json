@@ -1,0 +1,37 @@
+{
+  "$comment": "Wristpad.RadioState (in): the pad's radio as =freq shows it. Encryption and ciphers in words (none, standard, advanced, military). listen: common frequencies followed as well as the tuned one; live false = saved, no free channel. keys: encrypted frequencies, always heard; heard is how this pad decodes it (clear, garbled, static), send false when it cannot encode it. name_cost is the price of the next on-air name change, empty while the first is free. No ids.",
+  "type": "object",
+  "required": ["handle", "channels", "encryption", "tuned", "listen", "common", "keys"],
+  "properties": {
+    "handle": { "type": "string" },
+    "module": { "type": "string" },
+    "channels": { "type": "integer" },
+    "encryption": { "type": "string", "enum": ["none", "standard", "advanced", "military"] },
+    "tuned": { "type": "string" },
+    "listen": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["freq", "live"],
+        "properties": { "freq": { "type": "string" }, "live": { "type": "boolean" } }
+      }
+    },
+    "common": { "type": "array", "items": { "type": "string" } },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key"],
+        "properties": {
+          "key": { "type": "string" },
+          "label": { "type": "string" },
+          "cipher": { "type": "string", "enum": ["none", "standard", "advanced", "military"] },
+          "heard": { "type": "string", "enum": ["clear", "garbled", "static"] },
+          "send": { "type": "boolean" }
+        }
+      }
+    },
+    "linked": { "type": "boolean" },
+    "name_cost": { "type": "string" }
+  }
+}
