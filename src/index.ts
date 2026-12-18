@@ -1,7 +1,7 @@
 /**
  * @runmu.sh/ext-wristpad: the Torchship Wristpad Companion. The pad you wear, drawn as hardware (the B1·B Scrapyard
  * case) from GMCP `Wristpad 1` (CONTRACT.md): clock, carrier, storage, notes, the app grid, BankCorp, Messages, the
- * light switch and launches of the pad's programs. A caution latch folds it to a 72px rail.
+ * light switch and launches of the pad's programs. A caution latch folds it to an 80px rail.
  *
  * Host feature-detect (SDK 1.17, `feat/bare-panels`): when `mu.panels.size` exists the panel registers with
  * `chrome: 'bare'` on the left and folding resizes its column, with `grip: false` (SDK 1.18: no host grip strip or
@@ -34,7 +34,7 @@ export const RETRY: { delays: number[]; redeclareFrom: number; redeclareMax: num
 export const retryDelay = (step: number) => RETRY.delays[Math.min(step, RETRY.delays.length - 1)] ?? 90_000;
 export const DECLARE_MAX = 1000;
 /** Panel widths (px): the open pad and the folded rail. */
-export const WIDTH = { open: 392, openMin: 300, max: 480, rail: 72 } as const;
+export const WIDTH = { open: 392, openMin: 300, max: 480, rail: 80 } as const;
 /** Live notes kept per session for the shade. */
 const NOTES_MAX = 30;
 const TOAST_MS = 4200;

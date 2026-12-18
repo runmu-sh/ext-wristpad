@@ -53,7 +53,7 @@ const PALETTE = `
 
 /* ───────────── layout and hardware (no literal colors below) ───────────── */
 const LAYOUT = `
-.wp{--wp-gut:10px;--wp-rail:72px;position:relative;height:100%;min-height:0;overflow:hidden;font-family:var(--wp-sans);color:var(--wp-ink);-webkit-font-smoothing:antialiased}
+.wp{--wp-gut:10px;--wp-rail:80px;position:relative;height:100%;min-height:0;overflow:hidden;font-family:var(--wp-sans);color:var(--wp-ink);-webkit-font-smoothing:antialiased}
 .wp *{box-sizing:border-box}
 .wp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
 .wp button:disabled{cursor:default}
@@ -61,7 +61,7 @@ const LAYOUT = `
 .wp .x{position:absolute;inset:0}
 .wp .clip{position:absolute;top:0;bottom:0;left:0;right:var(--wp-gut);overflow:hidden}
 .wp .full{position:absolute;left:0;top:0;bottom:0;width:100%;min-width:300px;transition:opacity .14s,transform .22s cubic-bezier(.22,1,.36,1)}
-.wp .mini{position:absolute;left:0;top:0;bottom:0;width:var(--wp-rail);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .06s}
+.wp .mini{position:absolute;left:0;top:0;bottom:0;width:var(--wp-rail);box-sizing:border-box;padding-right:26px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .06s}
 .wp[data-fold=folded] .full{opacity:0;transform:translateX(-120px);pointer-events:none}
 .wp[data-fold=folded] .mini{opacity:1;pointer-events:auto;transition:opacity .09s steps(3) .11s}
 
@@ -93,7 +93,7 @@ const LAYOUT = `
 .wp[data-wear=used] .k2 .lbl,.wp[data-wear=salvaged] .k2 .lbl{opacity:.82}
 
 /* the caution latch: a hazard-striped slide on the rim, 44px of hit box */
-.wp .latch{position:absolute;z-index:12;top:170px;right:0;width:44px;height:104px}
+.wp .latch{position:absolute;z-index:12;top:170px;right:0;width:24px;height:104px}
 .wp .latch .tab{position:absolute;right:0;top:0;bottom:0;width:22px;border-radius:0 5px 5px 0!important;background:linear-gradient(90deg,var(--wp-tab-a),var(--wp-tab-b));
   box-shadow:inset -1px 0 0 var(--wp-w14),inset 0 1px 0 var(--wp-w10),2px 2px 4px var(--wp-s60);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 0;transition:transform .12s}
 .wp .latch .hz{width:10px;flex:1;border-radius:1px!important;box-shadow:inset 0 0 0 1px var(--wp-s45)}
@@ -221,8 +221,8 @@ const LAYOUT = `
 .wp .feed .tt b{font-weight:400;color:var(--wp-lcd-hi);margin-right:.6ch}
 .wp .feed .ago,.wp .ago{font-size:12px;color:var(--wp-faint);white-space:nowrap}
 .wp .feed .none{min-height:44px;display:flex;align-items:center;font-size:13px;color:var(--wp-faint);border-bottom:1px dashed var(--wp-faint)}
-.wp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;grid-auto-rows:minmax(78px,1fr);flex:1 0 auto;max-height:400px}
-.wp .app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--wp-faint)}
+.wp .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex:none}
+.wp .app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:44px;aspect-ratio:1/1;border:1px solid var(--wp-faint)}
 .wp .app .glyph{height:34px;display:grid;place-items:center}
 .wp .app .glyph .ic{width:30px;height:30px}
 .wp .app .lbl{text-transform:uppercase;font-size:13px;letter-spacing:.06em;text-align:center;max-width:100%;padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

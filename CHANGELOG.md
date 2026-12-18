@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0
+
+- **Every program on the pad has its own screen.** Tapping a tile now opens the app on the wristpad, drawn from GMCP, instead of only typing its command:
+  - **Map:** the deck scan as a grid with its legend; tap a room for what and where it is, and the ways out.
+  - **BankCorp:** your accounts, a paged statement, transfers behind the bank's own confirm, Make primary, and advances you can pay down.
+  - **Messages:** the mailbox, reading, reply and new texts or mail, delete one or every read message.
+  - **Radio:** who you are on air as, your channels, chatter as your pad picks it up (on the screen only), transmit, the frequency list, encrypted keys, and a line for Radio commands.
+  - **Gigs:** your claims with pay and time left, and your introductions. Walk away from a claim when you stand at a gig terminal.
+  - **Outfit:** your outfit, its people and money, invitations.
+  - **Spacebook** and **Mesh Board:** people, the feed and the boards on the pad, with a key to open the full panel.
+  - **Niyanya:** your channel, the sponsor board, the feed, watching, rating and commenting, uploads.
+  - **VidEd** and **TexEd:** open a recording or a text file and edit it the way the game's editors do.
+  - A stopped program shows what is running and lets you start it.
+- **Square tiles.** The program tiles on the home screen are square; when there are more than fit, the home screen scrolls.
+- **The latch no longer covers the rail.** Folded, the pad is an 80px rail and the caution latch sits beside the buttons instead of on them.
+- GMCP `Wristpad 1` gains each app's messages (80 in all), each with a schema.
+
 ## 0.1.2
 
 - **Flush on the screen.** On μClient 2.14 and later (SDK 1.18) the pad no longer gets the host's grip strip and dashed frame while the layout is unlocked; it sits on the workspace as drawn.

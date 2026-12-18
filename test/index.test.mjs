@@ -13,7 +13,7 @@ import { ROOT, win, loadSource, createHost, validate, M, F, FIXTURES, NOTE, BANK
 test('manifest: id, activation, the Wristpad 1 package with a schema for every CONTRACT message', () => {
   const m = PKG.muclient;
   assert.equal(PKG.name, '@runmu.sh/ext-wristpad');
-  assert.equal(PKG.version, '0.1.2');
+  assert.equal(PKG.version, '0.2.0');
   assert.equal(m.id, 'wristpad');
   assert.equal(m.displayName, 'Torchship Wristpad Companion');
   assert.deepEqual(m.activation, ['onGmcp:Wristpad']);
@@ -185,7 +185,7 @@ test('on a host with panels.size: bare, left, 392px; folding resizes the column 
   const spec = host.panels.get('wristpad');
   assert.equal(spec.chrome, 'bare');
   assert.equal(spec.defaultPosition, 'left');
-  assert.deepEqual(spec.width, { initial: 392, min: 72, max: 480 });
+  assert.deepEqual(spec.width, { initial: 392, min: 80, max: 480 });
   assert.equal(spec.grip, false, 'no host grip strip: the cap screw is the close');
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.refurb);
   const p = mount();
@@ -198,7 +198,7 @@ test('on a host with panels.size: bare, left, 392px; folding resizes the column 
   sizes.length = 0;
   p.click('[data-testid=wp-latch]');
   assert.equal(p.q('.wp').getAttribute('data-fold'), 'folded');
-  assert.deepEqual(sizes.at(-1)[1], { width: 72, min: 72, max: 72 });
+  assert.deepEqual(sizes.at(-1)[1], { width: 80, min: 80, max: 80 });
   p.click('[data-testid=wp-latch]');
   assert.deepEqual(sizes.at(-1)[1], { width: 392, min: 300, max: 480 });
   p.off(); await host.unload();
