@@ -329,7 +329,7 @@ test('tiles: Open for pad programs, a refusal for blocked ones, Spacebook drawn 
   // Spacebook is drawn on the pad now (src/apps/spacebook.ts): no Open, it asks the game for the book instead.
   p.click('[data-app=spacebook]');
   await tick();
-  assert.equal(gmcpOut('Wristpad.Open').length, 2, 'the Spacebook tile does not run it on the pad');
+  assert.equal(gmcpOut('Wristpad.Open').length, 1, 'the Spacebook tile does not run it on the pad');
   assert.ok(p.q('[data-testid=sb-loading]'), 'the Spacebook screen is on the pad');
   assert.deepEqual(gmcpOut('Spacebook.Get').map((s) => s.data), [{}]);
   p.off(); await host.unload();

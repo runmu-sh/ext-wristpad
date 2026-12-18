@@ -119,6 +119,278 @@
             "Wristpad.Read": {
               "dir": "out",
               "schema": "schema/read.json"
+            },
+            "Wristpad.BankGet": {
+              "dir": "out",
+              "schema": "schema/bankcorp/empty.json"
+            },
+            "Wristpad.BankAccess": {
+              "dir": "in",
+              "schema": "schema/bankcorp/access.json"
+            },
+            "Wristpad.BankPage": {
+              "dir": "out",
+              "schema": "schema/bankcorp/page.json"
+            },
+            "Wristpad.BankStatement": {
+              "dir": "in",
+              "schema": "schema/bankcorp/statement.json"
+            },
+            "Wristpad.BankCheck": {
+              "dir": "out",
+              "schema": "schema/bankcorp/check.json"
+            },
+            "Wristpad.BankConfirm": {
+              "dir": "in",
+              "schema": "schema/bankcorp/confirm.json"
+            },
+            "Wristpad.BankTransfer": {
+              "dir": "out",
+              "schema": "schema/bankcorp/transfer.json"
+            },
+            "Wristpad.BankPrimary": {
+              "dir": "out",
+              "schema": "schema/bankcorp/primary.json"
+            },
+            "Wristpad.BankLoanGet": {
+              "dir": "out",
+              "schema": "schema/bankcorp/empty.json"
+            },
+            "Wristpad.BankAdvances": {
+              "dir": "in",
+              "schema": "schema/bankcorp/advances.json"
+            },
+            "Wristpad.BankLoanPay": {
+              "dir": "out",
+              "schema": "schema/bankcorp/loanpay.json"
+            },
+            "Wristpad.GigsGet": {
+              "dir": "out",
+              "schema": "schema/gigs/get.json"
+            },
+            "Wristpad.GigsList": {
+              "dir": "in",
+              "schema": "schema/gigs/list.json"
+            },
+            "Wristpad.GigsAbandon": {
+              "dir": "out",
+              "schema": "schema/gigs/abandon.json"
+            },
+            "Wristpad.MapScan": {
+              "dir": "out",
+              "schema": "schema/map/scan.json"
+            },
+            "Wristpad.MapGrid": {
+              "dir": "in",
+              "schema": "schema/map/grid.json"
+            },
+            "Wristpad.MailSend": {
+              "dir": "out",
+              "schema": "schema/messages/send.json"
+            },
+            "Wristpad.MailDelete": {
+              "dir": "out",
+              "schema": "schema/messages/delete.json"
+            },
+            "Wristpad.NyaGet": {
+              "dir": "out",
+              "schema": "schema/nya/get.json"
+            },
+            "Wristpad.NyaName": {
+              "dir": "out",
+              "schema": "schema/nya/name.json"
+            },
+            "Wristpad.NyaTake": {
+              "dir": "out",
+              "schema": "schema/nya/bounty-act.json"
+            },
+            "Wristpad.NyaDrop": {
+              "dir": "out",
+              "schema": "schema/nya/bounty-act.json"
+            },
+            "Wristpad.NyaUpload": {
+              "dir": "out",
+              "schema": "schema/nya/upload.json"
+            },
+            "Wristpad.NyaWatch": {
+              "dir": "out",
+              "schema": "schema/nya/viddy-act.json"
+            },
+            "Wristpad.NyaStop": {
+              "dir": "out",
+              "schema": "schema/nya/viddy-act.json"
+            },
+            "Wristpad.NyaRate": {
+              "dir": "out",
+              "schema": "schema/nya/rate.json"
+            },
+            "Wristpad.NyaComment": {
+              "dir": "out",
+              "schema": "schema/nya/comment.json"
+            },
+            "Wristpad.NyaChannel": {
+              "dir": "in",
+              "schema": "schema/nya/channel.json"
+            },
+            "Wristpad.NyaBoard": {
+              "dir": "in",
+              "schema": "schema/nya/board.json"
+            },
+            "Wristpad.NyaFeed": {
+              "dir": "in",
+              "schema": "schema/nya/feed.json"
+            },
+            "Wristpad.NyaViddy": {
+              "dir": "in",
+              "schema": "schema/nya/viddy.json"
+            },
+            "Wristpad.NyaClips": {
+              "dir": "in",
+              "schema": "schema/nya/clips.json"
+            },
+            "Wristpad.OutfitGet": {
+              "dir": "out",
+              "schema": "schema/outfit/get.json"
+            },
+            "Wristpad.OutfitInvite": {
+              "dir": "out",
+              "schema": "schema/outfit/invite.json"
+            },
+            "Wristpad.OutfitUninvite": {
+              "dir": "out",
+              "schema": "schema/outfit/person.json"
+            },
+            "Wristpad.OutfitKick": {
+              "dir": "out",
+              "schema": "schema/outfit/person.json"
+            },
+            "Wristpad.OutfitAccept": {
+              "dir": "out",
+              "schema": "schema/outfit/ticker.json"
+            },
+            "Wristpad.OutfitDecline": {
+              "dir": "out",
+              "schema": "schema/outfit/ticker.json"
+            },
+            "Wristpad.OutfitState": {
+              "dir": "in",
+              "schema": "schema/outfit/state.json"
+            },
+            "Wristpad.OutfitMoney": {
+              "dir": "in",
+              "schema": "schema/outfit/money.json"
+            },
+            "Wristpad.RadioGet": {
+              "dir": "out",
+              "schema": "schema/radio/get.json"
+            },
+            "Wristpad.RadioTune": {
+              "dir": "out",
+              "schema": "schema/radio/tune.json"
+            },
+            "Wristpad.RadioSay": {
+              "dir": "out",
+              "schema": "schema/radio/say.json"
+            },
+            "Wristpad.RadioCommand": {
+              "dir": "out",
+              "schema": "schema/radio/command.json"
+            },
+            "Wristpad.RadioState": {
+              "dir": "in",
+              "schema": "schema/radio/state.json"
+            },
+            "Wristpad.RadioLine": {
+              "dir": "in",
+              "schema": "schema/radio/line.json"
+            },
+            "Wristpad.TexGet": {
+              "dir": "out",
+              "schema": "schema/tex/get.json"
+            },
+            "Wristpad.TexOpen": {
+              "dir": "out",
+              "schema": "schema/tex/open.json"
+            },
+            "Wristpad.TexNew": {
+              "dir": "out",
+              "schema": "schema/tex/open.json"
+            },
+            "Wristpad.TexClose": {
+              "dir": "out",
+              "schema": "schema/tex/open.json"
+            },
+            "Wristpad.TexSet": {
+              "dir": "out",
+              "schema": "schema/tex/line.json"
+            },
+            "Wristpad.TexIns": {
+              "dir": "out",
+              "schema": "schema/tex/line.json"
+            },
+            "Wristpad.TexAdd": {
+              "dir": "out",
+              "schema": "schema/tex/add.json"
+            },
+            "Wristpad.TexDel": {
+              "dir": "out",
+              "schema": "schema/tex/del.json"
+            },
+            "Wristpad.TexFiles": {
+              "dir": "in",
+              "schema": "schema/tex/files.json"
+            },
+            "Wristpad.TexFile": {
+              "dir": "in",
+              "schema": "schema/tex/file.json"
+            },
+            "Wristpad.VidGet": {
+              "dir": "out",
+              "schema": "schema/vid/get.json"
+            },
+            "Wristpad.VidShow": {
+              "dir": "out",
+              "schema": "schema/vid/show.json"
+            },
+            "Wristpad.VidOpen": {
+              "dir": "out",
+              "schema": "schema/vid/open.json"
+            },
+            "Wristpad.VidClose": {
+              "dir": "out",
+              "schema": "schema/vid/close.json"
+            },
+            "Wristpad.VidSet": {
+              "dir": "out",
+              "schema": "schema/vid/set.json"
+            },
+            "Wristpad.VidAdd": {
+              "dir": "out",
+              "schema": "schema/vid/add.json"
+            },
+            "Wristpad.VidDel": {
+              "dir": "out",
+              "schema": "schema/vid/del.json"
+            },
+            "Wristpad.VidCut": {
+              "dir": "out",
+              "schema": "schema/vid/cut.json"
+            },
+            "Wristpad.VidSplice": {
+              "dir": "out",
+              "schema": "schema/vid/splice.json"
+            },
+            "Wristpad.VidState": {
+              "dir": "in",
+              "schema": "schema/vid/state.json"
+            },
+            "Wristpad.VidClip": {
+              "dir": "in",
+              "schema": "schema/vid/clip.json"
+            },
+            "Wristpad.VidFrame": {
+              "dir": "in",
+              "schema": "schema/vid/frame.json"
             }
           }
         }
