@@ -298,7 +298,7 @@ test('the light pip sends Wristpad.Light with the new state', async () => {
   p.off(); await host.unload();
 });
 
-test('tiles: Open for pad programs, a refusal for blocked ones, panels for Spacebook/Mesh when installed', async () => {
+test('tiles: Open for pad programs, a refusal for blocked ones, Spacebook drawn on the pad', async () => {
   const opened = [];
   const { host, mount, gmcpOut } = await setup({ panels: { open: (id, params, o) => opened.push([id, o]) } });
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.refurb);
@@ -319,14 +319,16 @@ test('tiles: Open for pad programs, a refusal for blocked ones, panels for Space
   p.click('[data-app=radio]');
   assert.equal(gmcpOut('Wristpad.Open').length, 2, 'a nomodule tile does not send');
   assert.match(p.q('[data-testid=wp-toasts]').textContent, /no radio module/);
-  // The test host's ctx.api throws (not installed): Spacebook runs on the pad.
+  // Spacebook is drawn on the pad now (src/apps/spacebook.ts): no Open, it asks the game for the book instead.
   p.click('[data-app=spacebook]');
   await tick();
-  assert.deepEqual(gmcpOut('Wristpad.Open').at(-1).data, { app: 'spacebook' });
+  assert.equal(gmcpOut('Wristpad.Open').length, 2, 'the Spacebook tile does not run it on the pad');
+  assert.ok(p.q('[data-testid=sb-loading]'), 'the Spacebook screen is on the pad');
+  assert.deepEqual(gmcpOut('Spacebook.Get').map((s) => s.data), [{}]);
   p.off(); await host.unload();
 });
 
-test('Spacebook and Mesh tiles open those panels when their extensions answer ctx.api', async () => {
+test('Mesh opens its panel and Spacebook offers its own when their extensions answer ctx.api', async () => {
   const host = createHost({ root: ROOT, sessions: [{ id: 's1', worldId: 'w1' }] });
   Object.defineProperty(host.mu.panels, 'size', { value: undefined, configurable: true, writable: true });
   host.mu.prefs.get = () => false;
@@ -343,7 +345,14 @@ test('Spacebook and Mesh tiles open those panels when their extensions answer ct
   // The panel spec registered through host.mu.panels.register lands in host.panels.
   const off = host.panels.get('wristpad').mount(el, { sid: 's1', worldId: 'w1', params: {} });
   el.querySelector('[data-app=board]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  await tick();
+  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['mesh', true]]);
+  // Spacebook is drawn on the pad now (src/apps/spacebook.ts); its own panel is one tap away, "Open in its own panel".
   el.querySelector('[data-app=spacebook]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  host.gmcp('s1', 'Spacebook.List', { self: { name: 'Juniper Ash', blurb: '', public: false, share_friends: true, portrait: '' }, pending: [], buddies: [] });
+  assert.ok(el.querySelector('[data-testid=sb-people]'), 'the Spacebook screen is on the pad');
+  assert.deepEqual(opened.map(([id]) => id), ['mesh'], 'the Spacebook tile no longer opens the panel');
+  el.querySelector('[data-testid=sb-panel]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   await tick();
   assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['mesh', true], ['spacebook', true]]);
   assert.equal(host.sends('gmcp').filter((s) => s.pkg === 'Wristpad.Open').length, 0);
