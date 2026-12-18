@@ -1,0 +1,9 @@
+{
+  "$comment": "Wristpad.MailDelete: delete one message (n and when from Wristpad.Mail; the game refuses when the list has moved) or every read one ({which: \"read\"}), through the pad's own =msg del <n> / =msg del read. Frees storage on that pad only. Answered with Wristpad.Result {action: \"maildelete\"} and, once typed, a fresh Wristpad.Mail.",
+  "type": "object",
+  "properties": {
+    "n": { "type": "integer" },
+    "when": { "type": "number" },
+    "which": { "type": "string", "enum": ["read"] }
+  }
+}

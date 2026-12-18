@@ -1,1 +1,4 @@
-{}
+{
+  "Wristpad.MailSend": { "dir": "out", "schema": "schema/messages/send.json" },
+  "Wristpad.MailDelete": { "dir": "out", "schema": "schema/messages/delete.json" }
+}

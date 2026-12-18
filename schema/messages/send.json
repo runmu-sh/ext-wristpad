@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.MailSend: send a text (280 characters) or a mail (2000) through the pad's own =msg text|send <to> = <words>, typed as the player would. to: an on-air name in full or a radio id. reply + when: the message it answers (its n and time from Wristpad.Mail), so the game can reach the sender by radio id. Answered with Wristpad.Result {action: \"mailsend\"} and, once typed, a fresh Wristpad.Mail.",
+  "type": "object",
+  "required": ["kind", "to", "text"],
+  "properties": {
+    "kind": { "type": "string", "enum": ["text", "mail"] },
+    "to": { "type": "string" },
+    "text": { "type": "string" },
+    "reply": { "type": "integer" },
+    "when": { "type": "number" }
+  }
+}
