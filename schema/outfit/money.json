@@ -1,0 +1,94 @@
+{
+  "$comment": "Wristpad.OutfitMoney (in): =outfit's FINANCES and FLEET, sent after OutfitState. balance is '' where the character's role may not read that account; money and the fleet's debt figures follow =outfit (bank/fleet roles only).",
+  "type": "object",
+  "required": [
+    "member"
+  ],
+  "properties": {
+    "member": {
+      "type": "boolean"
+    },
+    "purse": {
+      "type": "string"
+    },
+    "total": {
+      "type": "string"
+    },
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "balance": {
+            "type": "string"
+          },
+          "access": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "money": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fleet": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "value"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

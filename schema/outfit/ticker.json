@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.OutfitAccept / Wristpad.OutfitDecline (out): =accept / =decline <ticker> typed on the pad, ticker as the invitation showed it.",
+  "type": "object",
+  "required": [
+    "ticker"
+  ],
+  "properties": {
+    "ticker": {
+      "type": "string"
+    }
+  }
+}

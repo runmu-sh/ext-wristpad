@@ -1,1 +1,34 @@
-{}
+{
+  "Wristpad.OutfitGet": {
+    "dir": "out",
+    "schema": "schema/outfit/get.json"
+  },
+  "Wristpad.OutfitInvite": {
+    "dir": "out",
+    "schema": "schema/outfit/invite.json"
+  },
+  "Wristpad.OutfitUninvite": {
+    "dir": "out",
+    "schema": "schema/outfit/person.json"
+  },
+  "Wristpad.OutfitKick": {
+    "dir": "out",
+    "schema": "schema/outfit/person.json"
+  },
+  "Wristpad.OutfitAccept": {
+    "dir": "out",
+    "schema": "schema/outfit/ticker.json"
+  },
+  "Wristpad.OutfitDecline": {
+    "dir": "out",
+    "schema": "schema/outfit/ticker.json"
+  },
+  "Wristpad.OutfitState": {
+    "dir": "in",
+    "schema": "schema/outfit/state.json"
+  },
+  "Wristpad.OutfitMoney": {
+    "dir": "in",
+    "schema": "schema/outfit/money.json"
+  }
+}
