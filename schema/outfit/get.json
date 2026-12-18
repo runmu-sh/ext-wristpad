@@ -1,0 +1,6 @@
+{
+  "$comment": "Wristpad.OutfitGet (out): ask for Wristpad.OutfitState and then Wristpad.OutfitMoney. No body. The game answers at most every 2 s.",
+  "type": "object",
+  "required": [],
+  "properties": {}
+}

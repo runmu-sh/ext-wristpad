@@ -1,0 +1,15 @@
+{
+  "$comment": "Wristpad.OutfitKick / Wristpad.OutfitUninvite (out): =kick / =uninvite typed on the pad. name: as the roster or the invitations out showed it; n: that row (1-based) of the list the game sent, so two people of one name are told apart.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "n": {
+      "type": "integer"
+    }
+  }
+}

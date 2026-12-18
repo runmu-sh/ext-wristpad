@@ -1,0 +1,15 @@
+{
+  "$comment": "Wristpad.OutfitInvite (out): =invite <name> as <role> typed on the pad. name: a given name, one word; role: one of OutfitState.roles (member when omitted).",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    }
+  }
+}

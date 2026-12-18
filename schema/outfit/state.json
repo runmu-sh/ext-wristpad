@@ -1,0 +1,165 @@
+{
+  "$comment": "Wristpad.OutfitState (in): the outfit as =outfit, =roster and =invites show it to this character. Not in an outfit: member false and the invitations they have been sent. Names are as the game shows them to this character; no ids.",
+  "type": "object",
+  "required": [
+    "member"
+  ],
+  "properties": {
+    "member": {
+      "type": "boolean"
+    },
+    "invites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "outfit",
+          "ticker"
+        ],
+        "properties": {
+          "outfit": {
+            "type": "string"
+          },
+          "ticker": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "sent": {
+            "type": "string"
+          },
+          "when": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "outfit": {
+      "type": "object",
+      "required": [
+        "name",
+        "ticker"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "ticker": {
+          "type": "string"
+        },
+        "founder": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "registered": {
+          "type": "string"
+        },
+        "formed": {
+          "type": "boolean"
+        },
+        "members": {
+          "type": "integer"
+        },
+        "cap": {
+          "type": "integer"
+        },
+        "full": {
+          "type": "boolean"
+        },
+        "ladder": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "invites_out": {
+          "type": "integer"
+        },
+        "operations": {
+          "type": "string"
+        }
+      }
+    },
+    "can": {
+      "type": "object",
+      "properties": {
+        "invite": {
+          "type": "boolean"
+        },
+        "kick": {
+          "type": "boolean"
+        }
+      }
+    },
+    "roster": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "founder": {
+            "type": "boolean"
+          },
+          "me": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "when": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
