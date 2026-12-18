@@ -1,0 +1,5 @@
+{
+  "$comment": "Wristpad.GigsGet: ask for what =gigs shows (Wristpad.GigsList), gated as =gigs. No body. At most one every 2 s; a refusal answers Wristpad.Result {action: gigsget, ok: false, text}.",
+  "type": "object",
+  "properties": {}
+}

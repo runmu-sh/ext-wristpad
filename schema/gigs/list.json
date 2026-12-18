@@ -1,0 +1,56 @@
+{
+  "$comment": "Wristpad.GigsList (in): what =gigs shows. mine: the pad's account is the player's own (a pad set to someone else shows their gigs). terminal: a gig terminal in the room takes =abandon (only when mine). claims: live claims (claimed | carrying) with the =show rows in the game's words, urgent (runs out soon or overdue), warning (what walking out costs, in words; '' when nothing), tally (multi-step progress). intros: the introductions still being judged, as journal notes.",
+  "type": "object",
+  "required": ["claims"],
+  "properties": {
+    "mine": { "type": "boolean" },
+    "terminal": { "type": "boolean" },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["ref", "name", "state", "rows"],
+        "properties": {
+          "ref": { "type": "string" },
+          "name": { "type": "string" },
+          "state": { "type": "string", "enum": ["claimed", "carrying"] },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "value"],
+              "properties": {
+                "label": { "type": "string" },
+                "value": { "type": "string" }
+              }
+            }
+          },
+          "urgent": { "type": "boolean" },
+          "warning": { "type": "string" },
+          "tally": {
+            "type": "object",
+            "required": ["done", "total"],
+            "properties": {
+              "label": { "type": "string" },
+              "done": { "type": "integer" },
+              "total": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "intros": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "paras"],
+        "properties": {
+          "title": { "type": "string" },
+          "kind": { "type": "string", "enum": ["introduction", "word"] },
+          "name": { "type": "string" },
+          "paras": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

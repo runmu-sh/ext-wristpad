@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.GigsAbandon: walk out on a claim, sent after the confirm step. The game types =abandon <ref> confirm on the gig terminal in the room (the only place it drops claims). Answer: Wristpad.Result {action: gigsabandon, ok, text, ref} and, when it went through, a fresh Wristpad.GigsList.",
+  "type": "object",
+  "required": ["ref"],
+  "properties": {
+    "ref": { "type": "string" }
+  }
+}

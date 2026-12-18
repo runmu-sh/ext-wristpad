@@ -301,14 +301,22 @@ test('the light pip sends Wristpad.Light with the new state', async () => {
 test('tiles: Open for pad programs, a refusal for blocked ones, panels for Spacebook/Mesh when installed', async () => {
   const opened = [];
   const { host, mount, gmcpOut } = await setup({ panels: { open: (id, params, o) => opened.push([id, o]) } });
-  host.gmcp('s1', 'Wristpad.Status', FIXTURES.refurb);
+  // A program with no pad screen (no app module) still opens on the pad: an invented one stands in for it, since the
+  // fixture's programs all get their own screens.
+  const st = clone(FIXTURES.refurb);
+  st.apps = st.apps.map((a) => (a.key === 'outfit' ? { key: 'calc', title: 'Calculator', state: 'running' } : a));
+  host.gmcp('s1', 'Wristpad.Status', st);
   const p = mount();
+  // The Gigs app draws on the pad now (src/apps/gigs.ts): its stopped program shows the stopped screen, no Open.
   p.click('[data-app=gigs]');
-  assert.deepEqual(gmcpOut('Wristpad.Open').map((s) => s.data), [{ app: 'gigs' }]);
+  assert.ok(p.q('[data-testid=gigs-stopped]'));
+  p.click('[data-testid=wp-key-home]');
+  p.click('[data-app=calc]');
+  assert.deepEqual(gmcpOut('Wristpad.Open').map((s) => s.data), [{ app: 'calc' }]);
   // Open waits for the game: ok → "opened"; a refusal → only the game's words, never both.
   assert.equal(p.all('[data-testid=wp-toast]').length, 0);
-  host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'gigs', ok: true, text: '' });
-  assert.match(p.q('[data-testid=wp-toasts]').textContent, /Gigs: opened on your pad/);
+  host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'calc', ok: true, text: '' });
+  assert.match(p.q('[data-testid=wp-toasts]').textContent, /Calculator: opened on your pad/);
   p.click('[data-app=map]');
   host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'map', ok: false, text: 'Your wristpad has no Map app installed.' });
   assert.match(p.q('[data-testid=wp-toasts]').textContent, /no Map app installed/);
@@ -529,7 +537,10 @@ test('alerts off: notes still land in the shade but do not toast', async () => {
 
 test('fold: rail with portrait, apps and badges; the hidden half is inert; aria-expanded; kept per world', async () => {
   const { host, mount } = await setup();
-  host.gmcp('s1', 'Wristpad.Status', FIXTURES.refurb);
+  // An invented program with no pad screen: a rail tap on it opens it on the pad and leaves the rail folded.
+  const st = clone(FIXTURES.refurb);
+  st.apps = st.apps.map((a) => (a.key === 'outfit' ? { key: 'calc', title: 'Calculator', state: 'running' } : a));
+  host.gmcp('s1', 'Wristpad.Status', st);
   const p = mount();
   const latch = p.q('[data-testid=wp-latch]');
   assert.equal(latch.getAttribute('aria-expanded'), 'true');
@@ -547,8 +558,8 @@ test('fold: rail with portrait, apps and badges; the hidden half is inert; aria-
   assert.ok(p.q('[data-testid=wp-flyout]').classList.contains('on'));
   assert.match(p.q('[data-testid=wp-flyout]').textContent, /Dock Office/);
   // a rail tile still launches
-  p.click('[data-testid=wp-rail-app][data-app=gigs]');
-  assert.deepEqual(host.sends('gmcp').filter((s) => s.pkg === 'Wristpad.Open').map((s) => s.data), [{ app: 'gigs' }]);
+  p.click('[data-testid=wp-rail-app][data-app=calc]');
+  assert.deepEqual(host.sends('gmcp').filter((s) => s.pkg === 'Wristpad.Open').map((s) => s.data), [{ app: 'calc' }]);
   p.off();
   // a new mount in the same world comes back folded
   const p2 = mount();
