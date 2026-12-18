@@ -45,7 +45,7 @@ const clone = (x) => structuredClone(x);
 test('manifest: id, activation, the Wristpad 1 package with a schema for every CONTRACT message', () => {
   const m = PKG.muclient;
   assert.equal(PKG.name, '@runmu.sh/ext-wristpad');
-  assert.equal(PKG.version, '0.1.1');
+  assert.equal(PKG.version, '0.1.2');
   assert.equal(m.id, 'wristpad');
   assert.equal(m.displayName, 'Torchship Wristpad Companion');
   assert.deepEqual(m.activation, ['onGmcp:Wristpad']);
@@ -241,8 +241,15 @@ test('on a host with panels.size: bare, left, 392px; folding resizes the column 
   assert.equal(spec.chrome, 'bare');
   assert.equal(spec.defaultPosition, 'left');
   assert.deepEqual(spec.width, { initial: 392, min: 72, max: 480 });
+  assert.equal(spec.grip, false, 'no host grip strip: the cap screw is the close');
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.refurb);
   const p = mount();
+  const close = p.q('[data-testid=wp-close]');
+  assert.ok(close, 'the right cap screw is a button');
+  assert.equal(close.getAttribute('aria-label'), 'Close the wristpad panel');
+  assert.ok(close.querySelector('.screw'));
+  p.click(close);
+  assert.ok(host.calls.some((c) => c.path === 'panels.close' && c.args[0] === 'wristpad'));
   sizes.length = 0;
   p.click('[data-testid=wp-latch]');
   assert.equal(p.q('.wp').getAttribute('data-fold'), 'folded');

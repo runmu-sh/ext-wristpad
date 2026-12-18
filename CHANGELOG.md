@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- **Flush on the screen.** On μClient 2.14 and later (SDK 1.18) the pad no longer gets the host's grip strip and dashed frame while the layout is unlocked; it sits on the workspace as drawn.
+- **The top-right screw closes it.** The screw at the right end of the cap is now the close button (44px target, "Close the wristpad panel"). Reopen it from Views.
+
 ## 0.1.1
 
 - **Street pads look their age.** Standard and refurbished pads now show the full salvaged wear: tape on the case, a cracked lens corner, dead pixels, backlight bleed and the brownout flicker. Premium pads stay clean unless they are worn or damaged. Show wear and Reduce flicker still turn it off.

@@ -20,6 +20,7 @@ export const COPY = {
   home: 'Home',
   alertsKey: 'Alerts',
   fold: 'Fold the wristpad to a rail, or open it again',
+  close: 'Close the wristpad panel',
   lightWord: 'Light',
   light: (on: boolean) => (on ? 'Light: on. Turn it off' : 'Light: off. Turn it on'),
   statusBar: 'Status bar: open alerts',

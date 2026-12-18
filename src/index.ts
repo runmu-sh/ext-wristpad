@@ -4,7 +4,8 @@
  * light switch and launches of the pad's programs. A caution latch folds it to a 72px rail.
  *
  * Host feature-detect (SDK 1.17, `feat/bare-panels`): when `mu.panels.size` exists the panel registers with
- * `chrome: 'bare'` on the left and folding resizes its column; otherwise it is a framed right-top panel and the fold
+ * `chrome: 'bare'` on the left and folding resizes its column, with `grip: false` (SDK 1.18: no host grip strip or
+ * dashed frame even while the layout is unlocked; the cap's right screw is the close); otherwise it is a framed right-top panel and the fold
  * is drawn inside it. `chrome`/`width` are never in the published manifest.
  *
  * Game text is only ever set as text (`h` children or `textContent`), never as markup.
@@ -293,6 +294,8 @@ export default defineExtension({
 
       // ─── drawing: the case ───
       const screw = (r: number, ph = false) => h('i', { class: `screw${ph ? ' ph' : ''}`, style: `--r:${r}deg`, 'aria-hidden': 'true' });
+      /** The cap's right screw closes the panel: with `grip: false` the host draws no × of its own. */
+      const closeScrew = (ph: boolean) => h('button', keyed('close', { class: 'closescrew', type: 'button', 'data-testid': 'wp-close', 'aria-label': COPY.close, title: COPY.close, onclick: () => { try { mu.panels.close(ID); } catch { /* host */ } } }), screw(-20, ph));
       const lightPip = (st: WristpadStatus | null) => (st?.available && st.light.fitted
         ? h('button', keyed('light', { class: 'lightbtn', type: 'button', 'data-testid': 'wp-light', 'aria-pressed': String(st.light.on), 'aria-label': COPY.light(st.light.on), title: COPY.light(st.light.on), onclick: toggleLight }), h('span', { class: 'lens' }))
         : null);
@@ -320,7 +323,7 @@ export default defineExtension({
       };
       const drawCap = (st: WristpadStatus | null) => {
         const label = st?.available && st.pad ? st.pad.label : COPY.title;
-        put(cap, screw(35), h('span', { class: 'brand', 'data-testid': 'wp-model' }, label), h('span', { class: 'sp' }), lightPip(st), ledBar(st), screw(-20, wearOf(st?.pad ?? null) === 'salvaged'));
+        put(cap, screw(35), h('span', { class: 'brand', 'data-testid': 'wp-model' }, label), h('span', { class: 'sp' }), lightPip(st), ledBar(st), closeScrew(wearOf(st?.pad ?? null) === 'salvaged'));
         put(miniCap, lightPip(st) ?? screw(35));
       };
       const drawPorts = (st: WristpadStatus | null) => {
@@ -614,7 +617,7 @@ export default defineExtension({
 
     const spec = {
       id: ID, title: COPY.title, singleton: true, order: 38, mount,
-      ...(sized ? { defaultPosition: 'left' as const, chrome: 'bare', width: { initial: WIDTH.open, min: WIDTH.rail, max: WIDTH.max } } : { defaultPosition: 'right-top' as const }),
+      ...(sized ? { defaultPosition: 'left' as const, chrome: 'bare', grip: false, width: { initial: WIDTH.open, min: WIDTH.rail, max: WIDTH.max } } : { defaultPosition: 'right-top' as const }),
     };
     mu.panels.register(spec as Parameters<Mu['panels']['register']>[0]);
 

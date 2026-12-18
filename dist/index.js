@@ -23,6 +23,7 @@ var COPY = {
   home: "Home",
   alertsKey: "Alerts",
   fold: "Fold the wristpad to a rail, or open it again",
+  close: "Close the wristpad panel",
   lightWord: "Light",
   light: (on) => on ? "Light: on. Turn it off" : "Light: off. Turn it on",
   statusBar: "Status bar: open alerts",
@@ -212,6 +213,12 @@ var LAYOUT = `
 .wp .screw.ph{background:radial-gradient(circle at 35% 30%,var(--wp-ph-a),var(--wp-ph-b) 72%);box-shadow:inset 0 0 0 1px var(--wp-ph-r),0 0 0 2px var(--wp-ph-glow)}
 .wp .screw.ph::before{content:"";position:absolute;top:2px;bottom:2px;left:5px;width:1px;background:var(--wp-ph-r);transform:rotate(var(--r,35deg))}
 .wp .cap .screw{margin-right:-6px}
+.wp .closescrew{position:relative;flex:none;width:44px;height:44px;margin:-5px -10px -5px -14px;display:grid;place-items:center;cursor:pointer;border-radius:50%!important}
+.wp .closescrew .screw{margin:0;transition:transform .2s ease,box-shadow .2s ease}
+.wp .closescrew:hover .screw{transform:rotate(-30deg);box-shadow:inset 0 0 0 1px var(--wp-screw-r),0 0 0 2px var(--wp-s35),0 0 6px var(--wp-bl)}
+.wp .closescrew:focus-visible{outline:none}
+.wp .closescrew:focus-visible .screw{box-shadow:inset 0 0 0 1px var(--wp-screw-r),0 0 0 2px var(--wp-bl)}
+.wp[data-steady] .closescrew .screw{transition:none}
 .wp .ledbar{position:relative;display:inline-flex;flex:none;gap:3px;padding:3px 4px;background:var(--wp-bezel);border-radius:2px!important;box-shadow:inset 0 1px 3px var(--wp-s95),0 1px 0 var(--wp-w10)}
 .wp .ledbar i{display:block;width:7px;height:6px;border-radius:1px!important;background:var(--wp-led-off);box-shadow:inset 0 1px 1px var(--wp-s80)}
 .wp .ledbar i.g{background:radial-gradient(var(--wp-led-g1),var(--wp-led-g2) 75%);box-shadow:0 0 5px var(--wp-led-gg)}
@@ -247,7 +254,7 @@ var LAYOUT = `
 
 /* the bare cyberpad: no case, glass under skin, soft keys */
 .wp[data-shell=bare] .case{clip-path:none;box-shadow:none}
-.wp[data-shell=bare] .screw,.wp[data-shell=bare] .portrow .ports{display:none}
+.wp[data-shell=bare] .screw:not(.closescrew .screw),.wp[data-shell=bare] .portrow .ports{display:none}
 .wp[data-shell=bare] .bay{background:none;box-shadow:none;padding:0 6px;width:100%;gap:6px}
 .wp[data-shell=bare] .k2{flex:1;width:auto;border-radius:0!important;background:none;box-shadow:none;border:1px solid color-mix(in srgb,var(--wp-lcd) 55%,var(--wp-lcd-bg));color:var(--wp-lcd);font-family:var(--wp-mono)}
 .wp[data-shell=bare] .k2 .ic{stroke:var(--wp-lcd)}
@@ -1202,6 +1209,12 @@ var index_default = defineExtension({
         }
       };
       const screw = (r, ph = false) => h("i", { class: `screw${ph ? " ph" : ""}`, style: `--r:${r}deg`, "aria-hidden": "true" });
+      const closeScrew = (ph) => h("button", keyed("close", { class: "closescrew", type: "button", "data-testid": "wp-close", "aria-label": COPY.close, title: COPY.close, onclick: () => {
+        try {
+          mu.panels.close(ID);
+        } catch {
+        }
+      } }), screw(-20, ph));
       const lightPip = (st) => st?.available && st.light.fitted ? h("button", keyed("light", { class: "lightbtn", type: "button", "data-testid": "wp-light", "aria-pressed": String(st.light.on), "aria-label": COPY.light(st.light.on), title: COPY.light(st.light.on), onclick: toggleLight }), h("span", { class: "lens" })) : null;
       const ledBar = (st) => {
         const segs = storageSegments(st?.available ? st.storage : null);
@@ -1231,7 +1244,7 @@ var index_default = defineExtension({
       };
       const drawCap = (st) => {
         const label = st?.available && st.pad ? st.pad.label : COPY.title;
-        put(cap, screw(35), h("span", { class: "brand", "data-testid": "wp-model" }, label), h("span", { class: "sp" }), lightPip(st), ledBar(st), screw(-20, wearOf(st?.pad ?? null) === "salvaged"));
+        put(cap, screw(35), h("span", { class: "brand", "data-testid": "wp-model" }, label), h("span", { class: "sp" }), lightPip(st), ledBar(st), closeScrew(wearOf(st?.pad ?? null) === "salvaged"));
         put(miniCap, lightPip(st) ?? screw(35));
       };
       const drawPorts = (st) => {
@@ -1675,7 +1688,7 @@ var index_default = defineExtension({
       singleton: true,
       order: 38,
       mount,
-      ...sized ? { defaultPosition: "left", chrome: "bare", width: { initial: WIDTH.open, min: WIDTH.rail, max: WIDTH.max } } : { defaultPosition: "right-top" }
+      ...sized ? { defaultPosition: "left", chrome: "bare", grip: false, width: { initial: WIDTH.open, min: WIDTH.rail, max: WIDTH.max } } : { defaultPosition: "right-top" }
     };
     mu.panels.register(spec);
     const onStatus = (sid, data, replay, touched) => {
