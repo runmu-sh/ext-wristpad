@@ -1,0 +1,10 @@
+{
+  "$comment": "Wristpad.BankCheck (out): would =transfer <amount> [from <from>] to <to> go ahead now? Moves nothing. from '' = primary. Answered by Wristpad.BankConfirm, or Wristpad.Result {action: 'bankcheck', ok: false}.",
+  "type": "object",
+  "required": ["amount", "to"],
+  "properties": {
+    "amount": { "type": "string" },
+    "from": { "type": "string" },
+    "to": { "type": "string" }
+  }
+}

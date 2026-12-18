@@ -1,0 +1,8 @@
+{
+  "$comment": "Wristpad.BankPage (out): one page of an account's statement. account: its number ('' or absent = primary, as =statement); offset: rows to skip, newest first.",
+  "type": "object",
+  "properties": {
+    "account": { "type": "string" },
+    "offset": { "type": "integer" }
+  }
+}

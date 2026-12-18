@@ -1,0 +1,12 @@
+{
+  "$comment": "Wristpad.BankConfirm (in, the answer to Wristpad.BankCheck when it would go ahead): the transfer as the game would type it, and text, the line the confirm step repeats (accounts as the game labels them; the destination's label only when the player may read it).",
+  "type": "object",
+  "required": ["amount", "from", "to", "text"],
+  "properties": {
+    "amount": { "type": "integer" },
+    "from": { "type": "string" },
+    "to": { "type": "string" },
+    "label": { "type": "string" },
+    "text": { "type": "string" }
+  }
+}

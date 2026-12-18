@@ -1,0 +1,5 @@
+{
+  "$comment": "Wristpad.BankGet / Wristpad.BankLoanGet (out): no body.",
+  "type": "object",
+  "properties": {}
+}

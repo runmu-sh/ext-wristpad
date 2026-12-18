@@ -1,0 +1,21 @@
+{
+  "$comment": "Wristpad.BankAccess (in, the answer to Wristpad.BankGet): what =bank adds to Wristpad.Bank. Per readable account: access as =bank prints it (owner, or permissions joined by /), whether it may be a transfer source and whether it may pay an advance. total is the =bank TOTAL ('' with one account).",
+  "type": "object",
+  "required": ["accounts"],
+  "properties": {
+    "accounts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["number"],
+        "properties": {
+          "number": { "type": "string" },
+          "access": { "type": "string" },
+          "transfer": { "type": "boolean" },
+          "withdraw": { "type": "boolean" }
+        }
+      }
+    },
+    "total": { "type": "string" }
+  }
+}
