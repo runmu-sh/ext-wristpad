@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- **No more dark band across the screen.** Worn and salvaged pads no longer have a dark diagonal streak over the display and case; the scuffs, tape, crack and flicker stay.
+
 ## 0.2.1
 
 - **Your Spacebook photo.** On your own pad, tap the portrait on the ID card (or your face in Spacebook) to pick a picture, drag and zoom to frame it, and Use photo. It shows on your pad, and to everyone who can see your Spacebook profile: buddies, or everyone when it is public.

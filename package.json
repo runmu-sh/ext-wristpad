@@ -1,6 +1,6 @@
 {
   "name": "@runmu.sh/ext-wristpad",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "The Torchship wristpad as a companion panel: your pad's case, screen and apps drawn from GMCP Wristpad, with the clock, carrier, storage, notes, BankCorp and Messages, a light switch, and one-tap launches of the pad's programs. It folds to a narrow rail.",
   "keywords": [
     "wristpad",

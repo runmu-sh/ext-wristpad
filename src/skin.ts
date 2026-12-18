@@ -143,8 +143,6 @@ const LAYOUT = `
 .wp .scuff path{fill:none;stroke-linecap:round}
 .wp .scuff .g{stroke:var(--wp-bezel);stroke-width:1.3;opacity:.6}.wp .scuff .l{stroke:var(--wp-edge);stroke-width:.9}
 .wp[data-wear=used] .scuff.u,.wp[data-wear=salvaged] .scuff{display:block}
-.wp[data-wear=used] .rub,.wp[data-wear=salvaged] .rub{-webkit-mask-image:linear-gradient(104deg,var(--wp-black) 0 52%,var(--wp-s45) 60%,var(--wp-black) 72%);mask-image:linear-gradient(104deg,var(--wp-black) 0 52%,var(--wp-s45) 60%,var(--wp-black) 72%)}
-.wp[data-wear=salvaged] .rub{-webkit-mask-image:linear-gradient(98deg,var(--wp-black) 0 30%,var(--wp-s25) 38%,var(--wp-s60) 50%,var(--wp-black) 64%);mask-image:linear-gradient(98deg,var(--wp-black) 0 30%,var(--wp-s25) 38%,var(--wp-s60) 50%,var(--wp-black) 64%)}
 .wp .kapton{position:absolute;pointer-events:none;z-index:7;width:52px;height:20px;display:none;background:var(--wp-tape);box-shadow:inset 0 1px 0 var(--wp-tape-hi),0 1px 2px var(--wp-s55);clip-path:polygon(0 4%,96% 0,100% 35%,95% 68%,99% 100%,4% 96%,0 65%,3% 30%)}
 .wp[data-wear=salvaged] .kapton{display:block}
 .wp[data-wear=salvaged] .hazard{-webkit-mask-image:linear-gradient(170deg,var(--wp-black) 0 40%,var(--wp-s55) 52%,var(--wp-black) 66%);mask-image:linear-gradient(170deg,var(--wp-black) 0 40%,var(--wp-s55) 52%,var(--wp-black) 66%)}

@@ -172,12 +172,12 @@ export default defineExtension({
       const portrow = h('div', { class: 'portrow' });
       const chin = h('div', { class: 'chin' });
       const full = h('div', { class: 'full', 'data-testid': 'wp-full', id: `wp-full-${Math.random().toString(36).slice(2, 8)}` },
-        h('div', { class: 'case rub' }, deco, cap, h('div', { class: 'bez' }, lcd), portrow, chin));
+        h('div', { class: 'case' }, deco, cap, h('div', { class: 'bez' }, lcd), portrow, chin));
       const miniCap = h('div', { class: 'cap' });
       const strip = h('div', { class: 'mstrip', role: 'toolbar', 'aria-orientation': 'vertical', 'aria-label': COPY.railLabel });
       const miniChin = h('div', { class: 'chin' });
       const mini = h('div', { class: 'mini', 'data-testid': 'wp-mini' },
-        h('div', { class: 'case rub' }, h('div', { class: 'x deco', 'aria-hidden': 'true' }, h('i', { class: 'edgewear' })), miniCap, h('div', { class: 'bez' }, h('div', { class: 'lcd' }, strip)), miniChin));
+        h('div', { class: 'case' }, h('div', { class: 'x deco', 'aria-hidden': 'true' }, h('i', { class: 'edgewear' })), miniCap, h('div', { class: 'bez' }, h('div', { class: 'lcd' }, strip)), miniChin));
       const latch = h('button', { class: 'latch', type: 'button', 'data-testid': 'wp-latch', 'aria-label': COPY.fold, title: COPY.fold, 'aria-controls': full.id, onclick: () => setFold(!folded) },
         h('span', { class: 'tab' }, h('span', { class: 'hz hazard' }), chevron(), h('span', { class: 'hz hazard' })));
       const flyout = h('div', { class: 'flyout', 'data-testid': 'wp-flyout', role: 'dialog', 'aria-label': COPY.notifications });

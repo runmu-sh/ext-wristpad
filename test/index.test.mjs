@@ -13,7 +13,7 @@ import { ROOT, win, loadSource, createHost, validate, M, F, FIXTURES, NOTE, BANK
 test('manifest: id, activation, the Wristpad 1 package with a schema for every CONTRACT message', () => {
   const m = PKG.muclient;
   assert.equal(PKG.name, '@runmu.sh/ext-wristpad');
-  assert.equal(PKG.version, '0.2.1');
+  assert.equal(PKG.version, '0.2.2');
   assert.equal(m.id, 'wristpad');
   assert.equal(m.displayName, 'Torchship Wristpad Companion');
   assert.deepEqual(m.activation, ['onGmcp:Wristpad']);

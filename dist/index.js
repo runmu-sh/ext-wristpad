@@ -258,8 +258,6 @@ var LAYOUT = `
 .wp .scuff path{fill:none;stroke-linecap:round}
 .wp .scuff .g{stroke:var(--wp-bezel);stroke-width:1.3;opacity:.6}.wp .scuff .l{stroke:var(--wp-edge);stroke-width:.9}
 .wp[data-wear=used] .scuff.u,.wp[data-wear=salvaged] .scuff{display:block}
-.wp[data-wear=used] .rub,.wp[data-wear=salvaged] .rub{-webkit-mask-image:linear-gradient(104deg,var(--wp-black) 0 52%,var(--wp-s45) 60%,var(--wp-black) 72%);mask-image:linear-gradient(104deg,var(--wp-black) 0 52%,var(--wp-s45) 60%,var(--wp-black) 72%)}
-.wp[data-wear=salvaged] .rub{-webkit-mask-image:linear-gradient(98deg,var(--wp-black) 0 30%,var(--wp-s25) 38%,var(--wp-s60) 50%,var(--wp-black) 64%);mask-image:linear-gradient(98deg,var(--wp-black) 0 30%,var(--wp-s25) 38%,var(--wp-s60) 50%,var(--wp-black) 64%)}
 .wp .kapton{position:absolute;pointer-events:none;z-index:7;width:52px;height:20px;display:none;background:var(--wp-tape);box-shadow:inset 0 1px 0 var(--wp-tape-hi),0 1px 2px var(--wp-s55);clip-path:polygon(0 4%,96% 0,100% 35%,95% 68%,99% 100%,4% 96%,0 65%,3% 30%)}
 .wp[data-wear=salvaged] .kapton{display:block}
 .wp[data-wear=salvaged] .hazard{-webkit-mask-image:linear-gradient(170deg,var(--wp-black) 0 40%,var(--wp-s55) 52%,var(--wp-black) 66%);mask-image:linear-gradient(170deg,var(--wp-black) 0 40%,var(--wp-s55) 52%,var(--wp-black) 66%)}
@@ -8652,7 +8650,7 @@ var index_default = defineExtension({
       const full = h(
         "div",
         { class: "full", "data-testid": "wp-full", id: `wp-full-${Math.random().toString(36).slice(2, 8)}` },
-        h("div", { class: "case rub" }, deco, cap2, h("div", { class: "bez" }, lcd), portrow, chin)
+        h("div", { class: "case" }, deco, cap2, h("div", { class: "bez" }, lcd), portrow, chin)
       );
       const miniCap = h("div", { class: "cap" });
       const strip2 = h("div", { class: "mstrip", role: "toolbar", "aria-orientation": "vertical", "aria-label": COPY.railLabel });
@@ -8660,7 +8658,7 @@ var index_default = defineExtension({
       const mini = h(
         "div",
         { class: "mini", "data-testid": "wp-mini" },
-        h("div", { class: "case rub" }, h("div", { class: "x deco", "aria-hidden": "true" }, h("i", { class: "edgewear" })), miniCap, h("div", { class: "bez" }, h("div", { class: "lcd" }, strip2)), miniChin)
+        h("div", { class: "case" }, h("div", { class: "x deco", "aria-hidden": "true" }, h("i", { class: "edgewear" })), miniCap, h("div", { class: "bez" }, h("div", { class: "lcd" }, strip2)), miniChin)
       );
       const latch = h(
         "button",
