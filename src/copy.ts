@@ -109,4 +109,5 @@ export const COPY = {
   noPad: 'No wristpad.',
   opened: (title: string) => `${title}: opened on your pad`,
   noteKind: 'wristpad',
+  appBroke: 'This screen failed',
 } as const;

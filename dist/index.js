@@ -110,7 +110,8 @@ var COPY = {
   waitingWhy: "Asking the game for your wristpad.",
   noPad: "No wristpad.",
   opened: (title) => `${title}: opened on your pad`,
-  noteKind: "wristpad"
+  noteKind: "wristpad",
+  appBroke: "This screen failed"
 };
 
 // src/skin.ts
@@ -804,6 +805,113 @@ function startDemo(_sink) {
   throw new Error("the demo feed is not in this build");
 }
 
+// src/apps/map.ts
+var app = {
+  keys: ["map"],
+  title: "Map",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/spacebook.ts
+var app2 = {
+  keys: ["spacebook"],
+  title: "Spacebook",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/board.ts
+var app3 = {
+  keys: ["board", "mesh"],
+  title: "Mesh Board",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/radio.ts
+var app4 = {
+  keys: ["radio"],
+  title: "Radio",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/bankcorp.ts
+var app5 = {
+  keys: ["bankcorp"],
+  title: "BankCorp",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/outfit.ts
+var app6 = {
+  keys: ["outfit"],
+  title: "Outfit",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/messages.ts
+var app7 = {
+  keys: ["messages"],
+  title: "Messages",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/gigs.ts
+var app8 = {
+  keys: ["gigs"],
+  title: "Gigs",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/nya.ts
+var app9 = {
+  keys: ["nya"],
+  title: "Niyanya",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/vid.ts
+var app10 = {
+  keys: ["vid"],
+  title: "VidEd",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/texed.ts
+var app11 = {
+  keys: ["texed"],
+  title: "TexEd",
+  stub: true,
+  open: () => false,
+  render: () => []
+};
+
+// src/apps/index.ts
+var APP_MODULES = [app, app2, app3, app4, app5, app6, app7, app8, app9, app10, app11];
+function moduleFor(key) {
+  for (const m of APP_MODULES) if (!m.stub && m.keys.includes(key)) return m;
+  return null;
+}
+var liveModules = () => APP_MODULES.filter((m) => !m.stub);
+
 // src/index.ts
 var ID = "wristpad";
 var PKG = "Wristpad.Status";
@@ -822,6 +930,7 @@ var index_default = defineExtension({
   activate(ctx) {
     const mu = ctx.mu;
     mu.ui.style(SKIN_CSS);
+    for (const m of liveModules()) if (m.css) mu.ui.style(m.css);
     const sized = typeof mu.panels.size === "function";
     const sizePanel = (spec2, sid) => {
       if (!sized) return false;
@@ -1030,7 +1139,9 @@ var index_default = defineExtension({
       };
       const saveScreen = () => {
         const v = top();
-        store.set("screen", v && (v.kind === "device" || v.kind === "bank" || v.kind === "messages") ? v.kind : "home");
+        const appV = [...views].reverse().find((x) => x.kind === "app");
+        const restorable = appV && moduleFor(appV.app)?.restorable ? `app:${appV.app}` : null;
+        store.set("screen", v && (v.kind === "device" || v.kind === "bank" || v.kind === "messages") ? v.kind : v?.kind === "app" && restorable ? restorable : "home");
       };
       const openShade = () => {
         if (top()?.kind === "shade") {
@@ -1085,6 +1196,11 @@ var index_default = defineExtension({
           lcdToast(a.title, a.why, glyphOf(a.key));
           return;
         }
+        const mod = moduleFor(a.key);
+        if (mod) {
+          if (folded) setFold(false);
+          if (mod.open(ctxOf(mod), a) !== false) return;
+        }
         if (a.key === "bankcorp") {
           if (folded) setFold(false);
           openBank();
@@ -1113,6 +1229,52 @@ var index_default = defineExtension({
       };
       const runStop = (a) => {
         if (sid) void send(sid, a.state === "running" ? "Wristpad.Stop" : "Wristpad.Run", { app: a.key });
+      };
+      const ctxs = /* @__PURE__ */ new Map();
+      const ctxOf = (m) => {
+        const had = ctxs.get(m);
+        if (had) return had;
+        const key = m.keys[0];
+        const mine = (v) => !!v && v.kind === "app" && m.keys.includes(v.app);
+        const c = {
+          sid,
+          status: () => pad(),
+          send: (name, data = {}) => sid ? send(sid, `Wristpad.${name}`, data) : Promise.resolve(false),
+          push: (screen, state = {}) => push({ ...state, kind: "app", app: key, screen }),
+          back,
+          replace: (screen, state = {}) => {
+            if (mine(top())) {
+              views[views.length - 1] = { ...state, kind: "app", app: key, screen };
+              saveScreen();
+              draw(true);
+            } else c.push(screen, state);
+          },
+          top: () => {
+            const v = top();
+            return mine(v) ? v : null;
+          },
+          views: () => views.filter(mine),
+          redraw: () => draw(),
+          toast: (title, text, glyph) => lcdToast(title, text, glyph ?? glyphOf(key)),
+          openOnPad: (k) => openOnPad({ key: k, title: appTitle(k) || k }),
+          runStop: (k, run) => {
+            if (sid) void send(sid, run ? "Wristpad.Run" : "Wristpad.Stop", { app: k });
+          },
+          store: { get: (k, d) => store.get(`app.${key}.${k}`, d), set: (k, v) => store.set(`app.${key}.${k}`, v) },
+          notes: () => noteList().filter((n) => m.keys.includes(n.app)).map((n) => ({ kind: n.kind, text: noteBody(n), when: n.when })),
+          steady: steadyNow,
+          openPanel: async (id) => {
+            try {
+              await ctx.api(id);
+              mu.panels.open(id, void 0, { focus: true, ...sid && !demo ? { sid } : {} });
+              return true;
+            } catch {
+              return false;
+            }
+          }
+        };
+        ctxs.set(m, c);
+        return c;
       };
       function setFold(v) {
         if (folded === v) return;
@@ -1516,6 +1678,28 @@ var index_default = defineExtension({
           h("button", keyed("closeshade", { class: "handle", type: "button", "aria-label": COPY.closeShade, title: COPY.closeShade, onclick: back }), h("i", {}))
         )];
       };
+      const kit = {
+        h,
+        icon,
+        statusBar: () => statusBar(pad()),
+        head: appHead,
+        sec,
+        kv,
+        meter,
+        state: (big, why = "", testid = "wp-app-state", dots = false) => h("div", { class: "state", role: "status", "data-testid": testid }, h("span", { class: `big${dots ? " dots" : ""}` }, big), why ? h("span", { class: "why" }, why) : null),
+        ago: agoOf,
+        key: (k) => ({ "data-k": k })
+      };
+      const renderApp = (v) => {
+        const m = moduleFor(v.app);
+        if (!m) return stateScreen(COPY.noPad, "", "wp-app-missing");
+        try {
+          return m.render(ctxOf(m), kit, v);
+        } catch (e) {
+          console.error(`[wristpad] ${v.app} render`, e);
+          return [statusBar(pad()), appHead(m.title, glyphOf(v.app)), h("div", { class: "body" }, kit.state(COPY.appBroke, ""))];
+        }
+      };
       const renderRail = (st) => {
         const t = clockSecs();
         if (!st?.available) {
@@ -1561,7 +1745,7 @@ var index_default = defineExtension({
           out = stateScreen(COPY.noPad, st.error, "wp-nopad", carried);
         } else {
           const v = top();
-          out = !v || v.kind === "home" ? renderHome(st) : v.kind === "shade" ? renderShade(st) : v.kind === "device" ? renderDevice(st) : v.kind === "bank" ? renderBank(st, v) : v.kind === "messages" ? renderMessages(st, v) : renderMessage(st, v);
+          out = !v || v.kind === "home" ? renderHome(st) : v.kind === "shade" ? renderShade(st) : v.kind === "device" ? renderDevice(st) : v.kind === "bank" ? renderBank(st, v) : v.kind === "messages" ? renderMessages(st, v) : v.kind === "app" ? renderApp(v) : renderMessage(st, v);
         }
         put(scr, ...out);
         renderRail(st);
@@ -1592,6 +1776,15 @@ var index_default = defineExtension({
       const clock = setInterval(tick, 1e3);
       clock.unref?.();
       const answer = {
+        app: (pkg, data) => {
+          for (const m of liveModules()) if (m.receive && m.inbound?.some((p) => p.toLowerCase() === pkg.toLowerCase())) {
+            try {
+              m.receive(ctxOf(m), pkg, data);
+            } catch (e) {
+              console.error(`[wristpad] ${pkg}`, e);
+            }
+          }
+        },
         status: () => {
           draw();
           restoreNow();
@@ -1614,6 +1807,14 @@ var index_default = defineExtension({
             v.error = r.text;
             draw();
             return;
+          }
+          const owner = liveModules().find((m) => m.actions?.includes(r.action));
+          if (owner?.result) {
+            try {
+              if (owner.result(ctxOf(owner), r)) return;
+            } catch (e) {
+              console.error("[wristpad] result", e);
+            }
           }
           const title = r.app ? appTitle(r.app) || r.app : "";
           if (r.action === "open" && r.app) {
@@ -1660,11 +1861,22 @@ var index_default = defineExtension({
       const was = store.get("screen", "home");
       if (was === "device") views.push({ kind: "device" });
       draw();
-      let restore = was === "bank" || was === "messages" ? was : null;
+      let restore = was === "bank" || was === "messages" || was.startsWith("app:") && !!moduleFor(was.slice(4))?.restorable ? was : null;
       const restoreNow = () => {
-        if (!restore || !pad()?.available) return;
+        const st = pad();
+        if (!restore || !st?.available) return;
         const r = restore;
         restore = null;
+        if (r.startsWith("app:")) {
+          const key = r.slice(4), m2 = moduleFor(key), a2 = st.apps.find((x) => m2?.keys.includes(x.key));
+          if (m2 && a2 && a2.state !== "blocked" && a2.state !== "nomodule") m2.open(ctxOf(m2), a2);
+          return;
+        }
+        const m = moduleFor(r === "bank" ? "bankcorp" : "messages"), a = st.apps.find((x) => m?.keys.includes(x.key));
+        if (m && a) {
+          m.open(ctxOf(m), a);
+          return;
+        }
         if (r === "bank") openBank();
         else openMessages();
       };
@@ -1757,6 +1969,9 @@ var index_default = defineExtension({
     const onMessage = (sid, data, replay) => {
       if (!replay) for (const a of answersOf(sid)) a.message(data);
     };
+    const onApp = (sid, pkg, data) => {
+      for (const a of answersOf(sid)) a.app(pkg, data);
+    };
     ctx.subscriptions.push(mu.sessions.each((s) => {
       const touched = { v: false };
       waits.set(s.id, { timer: null, step: 0, redeclared: 0 });
@@ -1774,7 +1989,10 @@ var index_default = defineExtension({
         mu.gmcp.on("Wristpad.Result", (d, m) => onResult(s.id, d, !!m.replay), { sid: s.id }),
         mu.gmcp.on("Wristpad.Bank", (d, m) => onBank(s.id, d, !!m.replay), { sid: s.id }),
         mu.gmcp.on("Wristpad.Mail", (d) => onMail(s.id, d), { sid: s.id }),
-        mu.gmcp.on("Wristpad.Message", (d, m) => onMessage(s.id, d, !!m.replay), { sid: s.id })
+        mu.gmcp.on("Wristpad.Message", (d, m) => onMessage(s.id, d, !!m.replay), { sid: s.id }),
+        ...[...new Set(liveModules().flatMap((m) => m.inbound ?? []))].map((pkg) => mu.gmcp.on(pkg, (d, m) => {
+          if (!m.replay) onApp(s.id, pkg, d);
+        }, { sid: s.id }))
       ];
       askLater(s.id);
       return () => {
@@ -1794,7 +2012,7 @@ var index_default = defineExtension({
     });
     if (demoWanted()) {
       const touched = { v: false };
-      demo = startDemo({ status: (d) => onStatus("wpdemo", d, false, touched), note: (d) => onNote("wpdemo", d, false), result: (d) => onResult("wpdemo", d, false), bank: (d) => onBank("wpdemo", d, false), mail: (d) => onMail("wpdemo", d), message: (d) => onMessage("wpdemo", d, false) });
+      demo = startDemo({ app: (pkg, d) => onApp("wpdemo", pkg, d), status: (d) => onStatus("wpdemo", d, false, touched), note: (d) => onNote("wpdemo", d, false), result: (d) => onResult("wpdemo", d, false), bank: (d) => onBank("wpdemo", d, false), mail: (d) => onMail("wpdemo", d), message: (d) => onMessage("wpdemo", d, false) });
       ctx.subscriptions.push(demo.stop);
       setTimeout(() => {
         try {

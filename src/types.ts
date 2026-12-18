@@ -77,7 +77,9 @@ export type WristpadView =
   | { kind: 'device' }
   | { kind: 'bank'; data: WristpadBank | null; error: string }
   | { kind: 'messages'; error: string }
-  | { kind: 'message'; n: number; data: WristpadMessage | null; error: string };
+  | { kind: 'message'; n: number; data: WristpadMessage | null; error: string }
+  /** A screen of an app module (src/apps/<key>.ts). */
+  | import('./apps/types').AppView;
 
 /** Setting keys (`mu.settings`). */
 export const SETTINGS = { backlight: 'backlight', steady: 'steady', wear: 'wear', alerts: 'alerts' } as const;

@@ -20,6 +20,8 @@ import {
 } from './model';
 import { SETTINGS, type Backlight, type WristpadApi, type WristpadApp, type WristpadMail, type WristpadNote, type WristpadResult, type WristpadStatus, type WristpadView } from './types';
 import { startDemo, demoWanted } from './demo';
+import { liveModules, moduleFor } from './apps';
+import type { AppCtx, AppKit, AppModule, AppView } from './apps/types';
 
 export * from './model';
 
@@ -41,7 +43,7 @@ const OPEN_WAIT_MS = 1500;
 /** Programs the companion draws itself; the rest run on the pad (`Wristpad.Open`). */
 const PANEL_APPS: Record<string, string> = { spacebook: 'spacebook', board: 'mesh', mesh: 'mesh' };
 
-type Answer = { status(prev: WristpadStatus | null): void; note(n: WristpadNote): void; result(r: WristpadResult): void; bank(d: unknown): void; mail(): void; message(d: unknown): void; redraw(): void };
+type Answer = { app(pkg: string, data: unknown): void; status(prev: WristpadStatus | null): void; note(n: WristpadNote): void; result(r: WristpadResult): void; bank(d: unknown): void; mail(): void; message(d: unknown): void; redraw(): void };
 
 /** `el.replaceChildren` without the nulls of conditional parts. */
 const put = (el: Element, ...kids: Array<Node | string | null | undefined | false>) => el.replaceChildren(...(kids.filter(Boolean) as Array<Node | string>));
@@ -53,6 +55,7 @@ export default defineExtension({
   activate(ctx) {
     const mu: Mu = ctx.mu;
     mu.ui.style(SKIN_CSS);
+    for (const m of liveModules()) if (m.css) mu.ui.style(m.css);
     const sized = typeof (mu.panels as unknown as { size?: unknown }).size === 'function';
     const sizePanel = (spec: { width?: number; min?: number; max?: number }, sid: string | null) => {
       if (!sized) return false;
@@ -184,7 +187,12 @@ export default defineExtension({
       };
       const back = () => { if (views.length) { views.pop(); saveScreen(); draw(true); } };
       const home = () => { views.length = 0; saveScreen(); draw(true); };
-      const saveScreen = () => { const v = top(); store.set('screen', v && (v.kind === 'device' || v.kind === 'bank' || v.kind === 'messages') ? v.kind : 'home'); };
+      const saveScreen = () => {
+        const v = top();
+        const appV = [...views].reverse().find((x): x is AppView => x.kind === 'app');
+        const restorable = appV && moduleFor(appV.app)?.restorable ? `app:${appV.app}` : null;
+        store.set('screen', v && (v.kind === 'device' || v.kind === 'bank' || v.kind === 'messages') ? v.kind : v?.kind === 'app' && restorable ? restorable : 'home');
+      };
       const openShade = () => {
         if (top()?.kind === 'shade') { back(); return; }
         if (sid) { unseen.set(sid, 0); setBadge(sid); }
@@ -214,6 +222,11 @@ export default defineExtension({
       const launch = async (a: WristpadApp | { key: string; title: string; state: string; why: string }) => {
         if (a.key === 'device') { if (folded) setFold(false); push({ kind: 'device' }); return; }
         if ((a.state === 'blocked' || a.state === 'nomodule') && a.why) { if (folded) setFold(false); lcdToast(a.title, a.why, glyphOf(a.key)); return; }
+        const mod = moduleFor(a.key);
+        if (mod) {
+          if (folded) setFold(false);
+          if (mod.open(ctxOf(mod), a as WristpadApp) !== false) return;
+        }
         if (a.key === 'bankcorp') { if (folded) setFold(false); openBank(); return; }
         if (a.key === 'messages') { if (folded) setFold(false); openMessages(); return; }
         const panel = PANEL_APPS[a.key];
@@ -229,6 +242,35 @@ export default defineExtension({
         void send(sid, 'Wristpad.Light', { on: !st.light.on });
       };
       const runStop = (a: WristpadApp) => { if (sid) void send(sid, a.state === 'running' ? 'Wristpad.Stop' : 'Wristpad.Run', { app: a.key }); };
+
+      // ─── app modules (src/apps): one AppCtx per module per panel ───
+      const ctxs = new Map<AppModule, AppCtx>();
+      const ctxOf = (m: AppModule): AppCtx => {
+        const had = ctxs.get(m);
+        if (had) return had;
+        const key = m.keys[0]!;
+        const mine = (v: WristpadView | null): v is AppView => !!v && v.kind === 'app' && m.keys.includes(v.app);
+        const c: AppCtx = {
+          sid,
+          status: () => pad()!,
+          send: (name, data = {}) => (sid ? send(sid, `Wristpad.${name}`, data) : Promise.resolve(false)),
+          push: (screen, state = {}) => push({ ...state, kind: 'app', app: key, screen }),
+          back,
+          replace: (screen, state = {}) => { if (mine(top())) { views[views.length - 1] = { ...state, kind: 'app', app: key, screen }; saveScreen(); draw(true); } else c.push(screen, state); },
+          top: () => { const v = top(); return mine(v) ? v : null; },
+          views: () => views.filter(mine),
+          redraw: () => draw(),
+          toast: (title, text, glyph) => lcdToast(title, text, glyph ?? glyphOf(key)),
+          openOnPad: (k) => openOnPad({ key: k, title: appTitle(k) || k }),
+          runStop: (k, run) => { if (sid) void send(sid, run ? 'Wristpad.Run' : 'Wristpad.Stop', { app: k }); },
+          store: { get: <T,>(k: string, d: T) => store.get<T>(`app.${key}.${k}`, d), set: (k, v) => store.set(`app.${key}.${k}`, v) },
+          notes: () => noteList().filter((n) => m.keys.includes(n.app)).map((n) => ({ kind: n.kind, text: noteBody(n), when: n.when })),
+          steady: steadyNow,
+          openPanel: async (id) => { try { await ctx.api(id); mu.panels.open(id, undefined, { focus: true, ...(sid && !demo ? { sid } : {}) }); return true; } catch { return false; } },
+        };
+        ctxs.set(m, c);
+        return c;
+      };
 
       function setFold(v: boolean) {
         if (folded === v) return;
@@ -511,6 +553,17 @@ export default defineExtension({
           h('button', keyed('closeshade', { class: 'handle', type: 'button', 'aria-label': COPY.closeShade, title: COPY.closeShade, onclick: back }), h('i', {})))];
       };
 
+      const kit: AppKit = {
+        h, icon, statusBar: () => statusBar(pad()), head: appHead, sec, kv, meter,
+        state: (big, why = '', testid = 'wp-app-state', dots = false) => h('div', { class: 'state', role: 'status', 'data-testid': testid }, h('span', { class: `big${dots ? ' dots' : ''}` }, big), why ? h('span', { class: 'why' }, why) : null),
+        ago: agoOf, key: (k) => ({ 'data-k': k }),
+      };
+      const renderApp = (v: AppView): HTMLElement[] => {
+        const m = moduleFor(v.app);
+        if (!m) return stateScreen(COPY.noPad, '', 'wp-app-missing');
+        try { return m.render(ctxOf(m), kit, v); } catch (e) { console.error(`[wristpad] ${v.app} render`, e); return [statusBar(pad()), appHead(m.title, glyphOf(v.app)), h('div', { class: 'body' }, kit.state(COPY.appBroke, ''))]; }
+      };
+
       const renderRail = (st: WristpadStatus | null) => {
         const t = clockSecs();
         if (!st?.available) {
@@ -551,7 +604,8 @@ export default defineExtension({
               : v.kind === 'device' ? renderDevice(st)
                 : v.kind === 'bank' ? renderBank(st, v)
                   : v.kind === 'messages' ? renderMessages(st, v)
-                    : renderMessage(st, v);
+                    : v.kind === 'app' ? renderApp(v)
+                      : renderMessage(st, v);
         }
         put(scr, ...out);
         renderRail(st);
@@ -577,6 +631,9 @@ export default defineExtension({
       (clock as unknown as { unref?: () => void }).unref?.();
 
       const answer: Answer = {
+        app: (pkg, data) => {
+          for (const m of liveModules()) if (m.receive && m.inbound?.some((p) => p.toLowerCase() === pkg.toLowerCase())) { try { m.receive(ctxOf(m), pkg, data); } catch (e) { console.error(`[wristpad] ${pkg}`, e); } }
+        },
         status: () => { draw(); restoreNow(); },
         note: (n) => {
           lcdToast(NOTE_KIND[n.kind] ?? COPY.noteKind, noteBody(n), glyphOf(n.app));
@@ -587,6 +644,8 @@ export default defineExtension({
           const v = top();
           const waiting = (v?.kind === 'bank' && r.action === 'bank' && !v.data) || (v?.kind === 'messages' && r.action === 'mail') || (v?.kind === 'message' && r.action === 'read' && !v.data);
           if (!r.ok && waiting && v && 'error' in v) { v.error = r.text; draw(); return; }
+          const owner = liveModules().find((m) => m.actions?.includes(r.action));
+          if (owner?.result) { try { if (owner.result(ctxOf(owner), r as WristpadResult & Record<string, unknown>)) return; } catch (e) { console.error('[wristpad] result', e); } }
           const title = r.app ? appTitle(r.app) || r.app : '';
           if (r.action === 'open' && r.app) {
             const t = pendingOpen.get(r.app);
@@ -607,8 +666,21 @@ export default defineExtension({
       if (was === 'device') views.push({ kind: 'device' });
       draw();
       // BankCorp and Messages re-ask the game for their data, once the pad is known (now, or on the first status).
-      let restore: string | null = was === 'bank' || was === 'messages' ? was : null;
-      const restoreNow = () => { if (!restore || !pad()?.available) return; const r = restore; restore = null; if (r === 'bank') openBank(); else openMessages(); };
+      let restore: string | null = was === 'bank' || was === 'messages' || (was.startsWith('app:') && !!moduleFor(was.slice(4))?.restorable) ? was : null;
+      const restoreNow = () => {
+        const st = pad();
+        if (!restore || !st?.available) return;
+        const r = restore; restore = null;
+        if (r.startsWith('app:')) {
+          const key = r.slice(4), m = moduleFor(key), a = st.apps.find((x) => m?.keys.includes(x.key));
+          if (m && a && a.state !== 'blocked' && a.state !== 'nomodule') m.open(ctxOf(m), a);
+          return;
+        }
+        // A module that now draws BankCorp or Messages takes the restore.
+        const m = moduleFor(r === 'bank' ? 'bankcorp' : 'messages'), a = st.apps.find((x) => m?.keys.includes(x.key));
+        if (m && a) { m.open(ctxOf(m), a); return; }
+        if (r === 'bank') openBank(); else openMessages();
+      };
       restoreNow();
       const set = sid ? (answers.get(sid) ?? answers.set(sid, new Set()).get(sid)!) : null;
       set?.add(answer);
@@ -655,6 +727,7 @@ export default defineExtension({
     const onBank = (sid: string, data: unknown, replay: boolean) => { if (!replay) for (const a of answersOf(sid)) a.bank(data); };
     const onMail = (sid: string, data: unknown) => { const m = mailOf(data); if (!m) return; mails.set(sid, m); for (const a of answersOf(sid)) a.mail(); };
     const onMessage = (sid: string, data: unknown, replay: boolean) => { if (!replay) for (const a of answersOf(sid)) a.message(data); };
+    const onApp = (sid: string, pkg: string, data: unknown) => { for (const a of answersOf(sid)) a.app(pkg, data); };
 
     ctx.subscriptions.push(mu.sessions.each((s) => {
       const touched = { v: false };
@@ -668,6 +741,7 @@ export default defineExtension({
         mu.gmcp.on('Wristpad.Bank', (d, m) => onBank(s.id, d, !!m.replay), { sid: s.id }),
         mu.gmcp.on('Wristpad.Mail', (d) => onMail(s.id, d), { sid: s.id }),
         mu.gmcp.on('Wristpad.Message', (d, m) => onMessage(s.id, d, !!m.replay), { sid: s.id }),
+        ...[...new Set(liveModules().flatMap((m) => m.inbound ?? []))].map((pkg) => mu.gmcp.on(pkg, (d, m) => { if (!m.replay) onApp(s.id, pkg, d); }, { sid: s.id })),
       ];
       askLater(s.id);
       return () => { stopAsking(s.id); waits.delete(s.id); for (const off of offs) off(); pads.delete(s.id); notes.delete(s.id); unseen.delete(s.id); mails.delete(s.id); answers.delete(s.id); };
@@ -677,7 +751,7 @@ export default defineExtension({
     // Dev only (`?wpdemo`, never in the published build): synthetic fixtures through the same handlers.
     if (demoWanted()) {
       const touched = { v: false };
-      demo = startDemo({ status: (d) => onStatus('wpdemo', d, false, touched), note: (d) => onNote('wpdemo', d, false), result: (d) => onResult('wpdemo', d, false), bank: (d) => onBank('wpdemo', d, false), mail: (d) => onMail('wpdemo', d), message: (d) => onMessage('wpdemo', d, false) });
+      demo = startDemo({ app: (pkg, d) => onApp('wpdemo', pkg, d), status: (d) => onStatus('wpdemo', d, false, touched), note: (d) => onNote('wpdemo', d, false), result: (d) => onResult('wpdemo', d, false), bank: (d) => onBank('wpdemo', d, false), mail: (d) => onMail('wpdemo', d), message: (d) => onMessage('wpdemo', d, false) });
       ctx.subscriptions.push(demo.stop);
       setTimeout(() => { try { mu.panels.open(ID); } catch { /* host */ } }, 50);
     }
