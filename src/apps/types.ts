@@ -24,6 +24,8 @@ export interface AppCtx {
   status(): WristpadStatus;
   /** Send `Wristpad.<name>` (name without the prefix). Resolves false when it could not be sent. */
   send(name: string, data?: Record<string, unknown>): Promise<boolean>;
+  /** Send any package by full name (e.g. 'Spacebook.Get'), for apps with `supports`. */
+  sendRaw(pkg: string, data?: Record<string, unknown>): Promise<boolean>;
   /** Push a new screen of this app (Back pops it). */
   push(screen: string, state?: Record<string, unknown>): void;
   /** Pop one screen (as the Back key). */
@@ -81,7 +83,9 @@ export interface AppModule {
   keys: string[];
   /** Copy for the tile/title (the Status title wins when present). */
   title: string;
-  /** Inbound `Wristpad.<Name>` packages this app listens to (full names). */
+  /** Extra GMCP packages to declare in Core.Supports (e.g. 'Spacebook 1', 'Mesh 1'), for apps that reuse a package the game already speaks. */
+  supports?: string[];
+  /** Inbound packages this app listens to (full names: `Wristpad.<Name>`, or e.g. `Spacebook.List` with `supports`). */
   inbound?: string[];
   /** `Wristpad.Result.action` values this app handles (lowercase). */
   actions?: string[];

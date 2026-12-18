@@ -62,7 +62,7 @@ export default defineExtension({
       try { return (mu.panels as unknown as { size(id: string, s: typeof spec, sid?: string): boolean }).size(ID, spec, sid ?? undefined) === true; } catch { return false; }
     };
 
-    const declare = () => { ctx.subscriptions.push(mu.gmcp.supports(SUPPORTS)); };
+    const declare = () => { ctx.subscriptions.push(mu.gmcp.supports([...new Set([...SUPPORTS, ...liveModules().flatMap((m) => m.supports ?? [])])])); };
     declare();
 
     mu.settings.define({
@@ -254,6 +254,7 @@ export default defineExtension({
           sid,
           status: () => pad()!,
           send: (name, data = {}) => (sid ? send(sid, `Wristpad.${name}`, data) : Promise.resolve(false)),
+          sendRaw: (pkg, data = {}) => (sid ? send(sid, pkg, data) : Promise.resolve(false)),
           push: (screen, state = {}) => push({ ...state, kind: 'app', app: key, screen }),
           back,
           replace: (screen, state = {}) => { if (mine(top())) { views[views.length - 1] = { ...state, kind: 'app', app: key, screen }; saveScreen(); draw(true); } else c.push(screen, state); },

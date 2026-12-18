@@ -4,41 +4,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { Window } from 'happy-dom';
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-function find() {
-  if (process.env.MUCLIENT_DEV_TEST) return process.env.MUCLIENT_DEV_TEST;
-  try { return createRequire(join(ROOT, 'package.json')).resolve('@runmu.sh/dev/test'); } catch { /* next */ }
-  throw new Error('@runmu.sh/dev/test was not found. Run npm install (it is in the @runmu.sh/dev devDependency).');
-}
-const { createHost } = await import(pathToFileURL(find()).href);
-const { validate } = await import('./schema.mjs');
-
-const win = new Window({ url: 'http://localhost/' });
-for (const k of ['window', 'document', 'HTMLElement', 'Node', 'MouseEvent', 'KeyboardEvent', 'Event', 'Element', 'SVGElement']) globalThis[k] = k === 'window' ? win : win[k];
-
-/** The pure exports and the fixtures, bundled with esbuild (the SDK import stubbed). */
-async function loadSource(entry, { realSdk = false } = {}) {
-  const { build } = await import('esbuild');
-  const r = await build({
-    entryPoints: [join(ROOT, entry)], bundle: true, format: 'esm', write: false, platform: 'neutral', target: 'es2022', absWorkingDir: ROOT,
-    plugins: realSdk ? [] : [{ name: 'sdk', setup(b) { b.onResolve({ filter: /^@muclient\/sdk$/ }, () => ({ path: 'sdk', namespace: 'sdk' })); b.onLoad({ filter: /.*/, namespace: 'sdk' }, () => ({ contents: 'export const defineExtension = (d) => d; export const h = () => null;', loader: 'js' })); } }],
-  });
-  return import(`data:text/javascript;base64,${Buffer.from(r.outputFiles[0].contents).toString('base64')}`);
-}
-const M = await loadSource('src/index.ts');
-const F = await loadSource('src/fixtures.ts');
-const { FIXTURES, NOTE, BANK, MAIL, MESSAGE, RESULT_FAIL, FIXTURE_NOW } = F;
-const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-const MSGS = PKG.muclient.contributes.gmcp[0].messages;
-const schemaOf = (name) => JSON.parse(readFileSync(join(ROOT, MSGS[name].schema), 'utf8'));
-const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-const clone = (x) => structuredClone(x);
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { ROOT, win, loadSource, createHost, validate, M, F, FIXTURES, NOTE, BANK, MAIL, MESSAGE, RESULT_FAIL, FIXTURE_NOW, PKG, MSGS, schemaOf, tick, clone, setup } from './harness.mjs';
 
 // ─── manifest and schemas ───
 
@@ -55,6 +23,9 @@ test('manifest: id, activation, the Wristpad 1 package with a schema for every C
   assert.equal(m.contributes.gmcp[0].package, 'Wristpad 1');
   const want = { 'Wristpad.Status': 'in', 'Wristpad.Note': 'in', 'Wristpad.Result': 'in', 'Wristpad.Bank': 'in', 'Wristpad.Mail': 'in', 'Wristpad.Message': 'in',
     'Wristpad.Get': 'out', 'Wristpad.Light': 'out', 'Wristpad.Run': 'out', 'Wristpad.Stop': 'out', 'Wristpad.Open': 'out', 'Wristpad.Read': 'out' };
+  // Each app's own messages (src/apps/<key>.messages.json), merged in by the build: run `npm run build` after adding one.
+  for (const f of readdirSync(join(ROOT, 'src', 'apps')).filter((f) => f.endsWith('.messages.json')))
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(ROOT, 'src', 'apps', f), 'utf8')))) { assert.equal(want[k], undefined, `${k} twice`); want[k] = v.dir; }
   assert.deepEqual(Object.fromEntries(Object.entries(MSGS).map(([k, v]) => [k, v.dir])), want);
   for (const v of Object.values(MSGS)) assert.ok(existsSync(join(ROOT, v.schema)), v.schema);
   // chrome/width are runtime-only (CONTRACT "Host change").
@@ -198,32 +169,6 @@ test('ports, the storage meter and tiles', () => {
 });
 
 // ─── the panel in the host ───
-
-async function setup({ sized = false, settings = {}, owner = true, panels = {} } = {}) {
-  const host = createHost({ root: ROOT, sessions: [{ id: 's1', worldId: 'w1' }], settings });
-  const badges = [], touches = [], sizes = [], announced = [];
-  host.mu.panels.badge = (id, b, sid) => badges.push([id, b, sid]);
-  host.mu.panels.touch = (id, sid) => touches.push([id, sid]);
-  // The test host's stubs answer any name with a function: say plainly which host this is.
-  if (sized) host.mu.panels.size = (id, s, sid) => { sizes.push([id, s, sid]); return true; };
-  else Object.defineProperty(host.mu.panels, 'size', { value: undefined, configurable: true, writable: true });
-  host.mu.prefs.get = () => false;
-  host.mu.effects.owner = () => owner;
-  host.mu.a11y.announce = (text) => announced.push(text);
-  for (const [k, v] of Object.entries(panels)) host.mu.panels[k] = v;
-  await host.load('src/index.ts');
-  const mount = (sid = 's1') => {
-    const el = document.createElement('div');
-    document.body.append(el);
-    const off = host.panels.get('wristpad').mount(el, { sid, worldId: 'w1', params: {} });
-    const q = (s) => el.querySelector(s);
-    const all = (s) => [...el.querySelectorAll(s)];
-    const click = (s) => { const b = typeof s === 'string' ? q(s) : s; assert.ok(b, `no ${s}`); b.dispatchEvent(new win.MouseEvent('click', { bubbles: true })); };
-    return { el, q, all, click, off };
-  };
-  const gmcpOut = (pkg) => host.sends('gmcp').filter((s) => !pkg || s.pkg === pkg);
-  return { host, mount, badges, touches, sizes, announced, gmcpOut };
-}
 
 test('declares Wristpad 1 and registers a framed right-top panel on a host without panels.size', async () => {
   const { host } = await setup();

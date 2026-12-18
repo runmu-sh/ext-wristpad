@@ -16,7 +16,7 @@
  * so neither the demo code nor the synthetic fixtures ship. `npm run dev` serves src/ as it is.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateManifest } from './manifest.mjs';
@@ -33,6 +33,40 @@ export function moduleSource(path) {
 }
 
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+
+/**
+ * ext-wristpad app modules: each src/apps/<key>.messages.json lists that app's own `Wristpad.<Name>` messages
+ * ({"Wristpad.MapGet": {"dir": "out", "schema": "schema/map/get.json"}}). They are merged into the Wristpad 1 package of
+ * the manifest here (the core messages stay as written in package.json); two apps declaring one name is an error.
+ */
+export const CORE_MESSAGES = ['Wristpad.Status', 'Wristpad.Note', 'Wristpad.Result', 'Wristpad.Bank', 'Wristpad.Mail', 'Wristpad.Message',
+  'Wristpad.Get', 'Wristpad.Light', 'Wristpad.Run', 'Wristpad.Stop', 'Wristpad.Open', 'Wristpad.Read'];
+export function appMessages() {
+  const dir = join(ROOT, 'src', 'apps'), out = {}, from = {};
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.messages.json')).sort()) {
+    const frag = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    for (const [k, v] of Object.entries(frag)) {
+      if (CORE_MESSAGES.includes(k) || from[k]) throw new Error(`src/apps/${f}: ${k} is already declared${from[k] ? ` by ${from[k]}` : ' by the pad'}`);
+      if (!/^Wristpad\.[A-Z][A-Za-z]+$/.test(k)) throw new Error(`src/apps/${f}: ${k} is not Wristpad.<Name>`);
+      if (!v || (v.dir !== 'in' && v.dir !== 'out') || typeof v.schema !== 'string' || !existsSync(join(ROOT, v.schema))) throw new Error(`src/apps/${f}: ${k} needs dir in|out and an existing schema file`);
+      out[k] = v; from[k] = f;
+    }
+  }
+  return out;
+}
+{
+  const g = pkg.muclient.contributes.gmcp[0];
+  const merged = {};
+  for (const k of CORE_MESSAGES) if (g.messages[k]) merged[k] = g.messages[k];
+  let extra;
+  try { extra = appMessages(); } catch (e) { console.error(e.message); process.exit(1); }
+  Object.assign(merged, extra);
+  if (JSON.stringify(merged) !== JSON.stringify(g.messages)) {
+    g.messages = merged;
+    writeFileSync(join(ROOT, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
+    console.log(`package.json: Wristpad 1 now lists ${Object.keys(merged).length} messages`);
+  }
+}
 let m;
 try { m = validateManifest(pkg); } catch (e) { console.error(`package.json: ${e.message}`); process.exit(1); }
 

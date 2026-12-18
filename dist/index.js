@@ -941,7 +941,7 @@ var index_default = defineExtension({
       }
     };
     const declare = () => {
-      ctx.subscriptions.push(mu.gmcp.supports(SUPPORTS));
+      ctx.subscriptions.push(mu.gmcp.supports([.../* @__PURE__ */ new Set([...SUPPORTS, ...liveModules().flatMap((m) => m.supports ?? [])])]));
     };
     declare();
     mu.settings.define({
@@ -1240,6 +1240,7 @@ var index_default = defineExtension({
           sid,
           status: () => pad(),
           send: (name, data = {}) => sid ? send(sid, `Wristpad.${name}`, data) : Promise.resolve(false),
+          sendRaw: (pkg, data = {}) => sid ? send(sid, pkg, data) : Promise.resolve(false),
           push: (screen, state = {}) => push({ ...state, kind: "app", app: key, screen }),
           back,
           replace: (screen, state = {}) => {
