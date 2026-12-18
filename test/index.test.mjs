@@ -326,7 +326,7 @@ test('tiles: Open for pad programs, a refusal for blocked ones, panels for Space
   p.off(); await host.unload();
 });
 
-test('Spacebook and Mesh tiles open those panels when their extensions answer ctx.api', async () => {
+test('Spacebook tile opens its panel when its extension answers ctx.api; Mesh Board draws on the pad and offers its panel', async () => {
   const host = createHost({ root: ROOT, sessions: [{ id: 's1', worldId: 'w1' }] });
   Object.defineProperty(host.mu.panels, 'size', { value: undefined, configurable: true, writable: true });
   host.mu.prefs.get = () => false;
@@ -342,10 +342,17 @@ test('Spacebook and Mesh tiles open those panels when their extensions answer ct
   host.gmcp('s1', 'Wristpad.Status', FIXTURES.pro);
   // The panel spec registered through host.mu.panels.register lands in host.panels.
   const off = host.panels.get('wristpad').mount(el, { sid: 's1', worldId: 'w1', params: {} });
-  el.querySelector('[data-app=board]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   el.querySelector('[data-app=spacebook]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
   await tick();
-  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['mesh', true], ['spacebook', true]]);
+  // The Mesh Board draws on the pad now (Mesh.Get), whether or not the Mesh panel is installed; its panel is one key away.
+  el.querySelector('[data-app=board]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  await tick();
+  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['spacebook', true]]);
+  assert.equal(host.sends('gmcp').filter((s) => s.pkg === 'Mesh.Get').length, 1);
+  assert.ok(el.querySelector('[data-testid=mb-feed]'), 'the Mesh Board is on the pad');
+  el.querySelector('[data-testid=mb-own-panel]').dispatchEvent(new win.MouseEvent('click', { bubbles: true }));
+  await tick();
+  assert.deepEqual(opened.map(([id, o]) => [id, o.focus]), [['spacebook', true], ['mesh', true]]);
   assert.equal(host.sends('gmcp').filter((s) => s.pkg === 'Wristpad.Open').length, 0);
   off();
   for (const d of subs) { try { typeof d === 'function' ? d() : d?.dispose?.(); } catch { /* */ } }
