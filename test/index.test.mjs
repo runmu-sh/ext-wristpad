@@ -309,15 +309,15 @@ test('tiles: Open for pad programs, a refusal for blocked ones, panels for Space
   assert.equal(p.all('[data-testid=wp-toast]').length, 0);
   host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'gigs', ok: true, text: '' });
   assert.match(p.q('[data-testid=wp-toasts]').textContent, /Gigs: opened on your pad/);
+  // The Map app draws on the pad now (src/apps/map.ts): its stopped program shows the stopped screen, no Open.
   p.click('[data-app=map]');
-  host.gmcp('s1', 'Wristpad.Result', { action: 'open', app: 'map', ok: false, text: 'Your wristpad has no Map app installed.' });
-  assert.match(p.q('[data-testid=wp-toasts]').textContent, /no Map app installed/);
-  assert.doesNotMatch(p.q('[data-testid=wp-toasts]').textContent, /Map: opened/);
+  assert.ok(p.q('[data-testid=map-stopped]'));
+  p.click('[data-testid=wp-key-home]');
   // A Run refusal is labeled with the program, not the action word.
   host.gmcp('s1', 'Wristpad.Result', { action: 'run', app: 'gigs', ok: false, text: 'Not enough compute.' });
   assert.equal(p.all('[data-testid=wp-toast] .tk').at(-1).textContent, 'Gigs');
   p.click('[data-app=radio]');
-  assert.equal(gmcpOut('Wristpad.Open').length, 2, 'a nomodule tile does not send');
+  assert.equal(gmcpOut('Wristpad.Open').length, 1, 'a nomodule tile does not send');
   assert.match(p.q('[data-testid=wp-toasts]').textContent, /no radio module/);
   // The test host's ctx.api throws (not installed): Spacebook runs on the pad.
   p.click('[data-app=spacebook]');

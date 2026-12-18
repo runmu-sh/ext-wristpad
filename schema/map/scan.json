@@ -1,0 +1,5 @@
+{
+  "$comment": "Wristpad.MapScan: run the Map app's deck scan (the game types =map on the pad: its pause, output and refusals). No body. At most one every 2 s.",
+  "type": "object",
+  "properties": {}
+}

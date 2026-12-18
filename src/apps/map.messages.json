@@ -1,1 +1,4 @@
-{}
+{
+  "Wristpad.MapScan": { "dir": "out", "schema": "schema/map/scan.json" },
+  "Wristpad.MapGrid": { "dir": "in", "schema": "schema/map/grid.json" }
+}

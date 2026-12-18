@@ -1,0 +1,54 @@
+{
+  "$comment": "Wristpad.MapGrid: the deck scan =map just drew, as data. Cells are relative to you (-4..4, y grows south), your own level only. No state: a scan. state static: the scan drew nothing and text is its own line. state waiting: the typed scan is still queued. state elsewhere: the room draws its own map in the main window. A refusal before the scan ran is Wristpad.Result {action: mapscan}.",
+  "type": "object",
+  "required": ["area", "rooms", "links", "legend", "job"],
+  "properties": {
+    "state": { "type": "string", "enum": ["static", "waiting", "elsewhere"] },
+    "text": { "type": "string" },
+    "area": { "type": "string" },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "y", "icon", "name", "kind"],
+        "properties": {
+          "x": { "type": "integer" },
+          "y": { "type": "integer" },
+          "icon": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["room", "street", "outdoor", "dark", "edge"] },
+          "here": { "type": "boolean" },
+          "mark": { "type": "string", "enum": ["job", "crew"] },
+          "n": { "type": "integer" }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["x", "y", "dir", "door"],
+        "properties": {
+          "x": { "type": "integer" },
+          "y": { "type": "integer" },
+          "dir": { "type": "string", "enum": ["e", "s", "se", "sw"] },
+          "door": { "type": "boolean" }
+        }
+      }
+    },
+    "legend": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "icon": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["room", "street", "outdoor", "dark", "edge"] },
+          "mark": { "type": "string", "enum": ["crew"] },
+          "n": { "type": "integer" }
+        }
+      }
+    },
+    "job": { "type": "boolean" }
+  }
+}
